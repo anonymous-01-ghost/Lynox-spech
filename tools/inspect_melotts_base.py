@@ -84,6 +84,11 @@ def main() -> int:
     expected_hash = base.get("checkpoint_sha256")
     if expected_hash and checkpoint_hash != expected_hash:
         errors.append("Checkpoint SHA-256 does not match the pinned model artifact.")
+    expected_config_hash = base.get("config_sha256")
+    if not expected_config_hash:
+        errors.append("Config SHA-256 is not pinned yet; copy the observed hash into the experiment config and rerun.")
+    elif config_hash != expected_config_hash:
+        errors.append("Config SHA-256 does not match the pinned model config.")
     expected_revision = base.get("revision")
     if not expected_revision or expected_revision == "main":
         errors.append("Experiment must pin an immutable model revision.")
@@ -115,6 +120,8 @@ def main() -> int:
         "config_path": str(config_path),
         "config_sha256": config_hash,
         "config_matches_pinned_checkpoint": not expected_hash or checkpoint_hash == expected_hash,
+        "config_hash_is_pinned": bool(expected_config_hash),
+        "config_hash_matches": bool(expected_config_hash) and config_hash == expected_config_hash,
         "tensor_inspection": tensor_info,
         "base_config_errors": errors,
         "status": "PASS" if not errors else "FAIL",
