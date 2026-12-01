@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-12-01  
 **Rama:** `main`  
-**Estado general:** documentación inicial creada; investigación técnica y desarrollo de modelo pendientes.
+**Estado general:** documentación, auditoría documental inicial y búsqueda preliminar de modelos. Sin entrenamiento ni modelo elegido.
 
 ## 1. Objetivo confirmado
 
@@ -10,7 +10,7 @@ Lynox-spech partirá de un modelo TTS preentrenado de terceros y lo adaptará a 
 
 El objetivo es obtener un **modelo de voz adaptado**, con parámetros resultantes del entrenamiento adicional, que genere frases nuevas sin necesitar una muestra de referencia en cada solicitud.
 
-No se desarrollará un TTS desde cero y el enfoque del proyecto no será clonación de voz bajo demanda.
+No se desarrollará un TTS completo desde cero y el enfoque del proyecto no será clonación de voz bajo demanda.
 
 ## 2. Repositorios y separación
 
@@ -19,32 +19,27 @@ No se desarrollará un TTS desde cero y el enfoque del proyecto no será clonaci
 
 El repositorio original se conserva intacto. No se deben modificar sus archivos, ramas, commits, políticas, grabaciones ni workflows como parte del desarrollo de Lynox-spech.
 
-El nuevo repositorio puede utilizar herramientas y modelos abiertos de terceros, después de revisar sus licencias y compatibilidad.
+## 3. Dataset: auditoría documental inicial
 
-## 3. Datos identificados
-
-Carpeta original identificada:
+Carpeta raíz identificada:
 
 `datasets/lykenox/identity_voice/recording_v2/nuevos_audios/`
 
-Se ha identificado que contiene las diez grabaciones originales seleccionadas.
+- Confirmados diez WAV raíz: `rec_01.wav` a `rec_10.wav`.
+- La subcarpeta `continuacion_20261016/` se excluye; no se mezcla con los diez WAV.
+- Los diez Git blob SHA y tamaños coinciden entre `nuevos_audios/` y `batches/recapture_20261015_text_v2_20261017/raw/`.
+- Duración declarada total: **96.765 segundos**.
+- TRAIN: **62.743 segundos** (6 archivos).
+- VAL: **34.023 segundos** (4 archivos).
+- El manifiesto marca las diez tomas con `auditory_status=PENDING_REVIEW`.
+- El estado del lote original indica `training_authorized=false` y `production_approved=false`.
+- Se encontraron variantes de transcripción entre el manifiesto principal y el snapshot de procedencia; deben reconciliarse antes de entrenar.
 
-Distribución de referencia documentada:
+**Conclusión:** el conjunto sirve para investigar modelos y métodos, pero no está aprobado todavía para iniciar entrenamiento. El volumen de entrenamiento de aproximadamente 63 segundos es muy reducido para fine-tuning convencional de TTS.
 
-- **TRAIN:** `rec_02.wav`, `rec_04.wav`, `rec_05.wav`, `rec_06.wav`, `rec_07.wav`, `rec_08.wav`.
-- **VAL:** `rec_01.wav`, `rec_03.wav`, `rec_09.wav`, `rec_10.wav`.
+Informe detallado: [docs/DATASET_AUDIT.md](DATASET_AUDIT.md).
 
-No se han copiado los audios al nuevo repositorio. La transferencia y la verificación de hashes quedan pendientes.
-
-## 4. Antecedente técnico del proyecto original
-
-En la revisión de los informes del 22 de octubre de 2026 se observó que un diagnóstico trabajó con seis grabaciones TRAIN y cuatro VAL, usando intervalos vocálicos reales revisados: 23 intervalos TRAIN y 17 VAL.
-
-Ese diagnóstico evaluó una hipótesis de corrección acústica, la rechazó por regresiones en algunas vocales y no exportó un checkpoint. No debe presentarse como un modelo TTS entrenado ni como una adaptación terminada.
-
-Este antecedente sirve para evitar confundir el análisis acústico previo con el entrenamiento que se realizará en Lynox-spech.
-
-## 5. Decisiones confirmadas
+## 4. Decisiones confirmadas
 
 - [x] Utilizar un modelo TTS preentrenado de terceros como punto de partida.
 - [x] Adaptar el modelo con las grabaciones propias.
@@ -52,39 +47,50 @@ Este antecedente sirve para evitar confundir el análisis acústico previo con e
 - [x] No entrenar un TTS completo desde cero.
 - [x] No diseñar el producto como clonación de voz bajo demanda.
 - [x] Mantener separado el repositorio original.
-- [x] Considerar los diez WAV identificados como el conjunto de referencia; no sumar audios históricos descartados.
+- [x] Restringir el conjunto a los diez WAV aprobados, sin sumar grabaciones históricas o de la subcarpeta de continuación.
+
+## 5. Investigación preliminar de modelos
+
+No hay modelo seleccionado. Se identificaron líneas que merecen evaluación:
+
+- **StyleTTS2 / modelo español BSC-LT:** existe un checkpoint TTS entrenado para español con licencia Apache-2.0 declarada. Debe verificarse si la receta y el checkpoint concreto permiten la adaptación de identidad que necesitamos, sin depender de una muestra de referencia en inferencia.
+- **Kokoro-82M:** existen guías comunitarias de fine-tuning; hay que verificar la reproducibilidad de la receta, el soporte real para español y si los parámetros de voz pueden adaptarse con este volumen de datos.
+- **XTTS-v2:** queda fuera del enfoque de producto porque su propuesta principal es clonación de voz mediante audio de referencia; no se adopta como arquitectura objetivo.
+
+La documentación general de fine-tuning de Coqui indica que los resultados con datasets pequeños dependen mucho de la calidad y de los hiperparámetros, y menciona datasets del orden de horas como referencia. Por tanto, no se debe asumir que aproximadamente un minuto de TRAIN sea suficiente.
+
+Fuentes preliminares:
+- https://huggingface.co/BSC-LT/styletts2-spanish-multispeaker
+- https://github.com/manhcuong17072002/kokoro-finetune
+- https://docs.coqui.ai/en/stable/finetuning.html
+- https://docs.coqui.ai/en/stable/models/xtts.html
+
+Estos enlaces son pistas de investigación, no aprobación de licencias ni selección de modelo.
 
 ## 6. Trabajo todavía no realizado
 
-- [ ] Inspeccionar y verificar los diez archivos WAV y sus hashes.
-- [ ] Confirmar transcripciones y metadatos.
-- [ ] Identificar cuántas identidades vocales contiene el conjunto.
-- [ ] Comparar modelos TTS abiertos que permitan fine-tuning/adaptación real con pocos datos.
-- [ ] Revisar licencias de código, pesos y modelos derivados.
+- [ ] Escuchar/revisar las diez grabaciones.
+- [ ] Recalcular SHA-256 de los bytes WAV.
+- [ ] Decodificar y verificar sample rate, canales, duración real, clipping y silencios.
+- [ ] Resolver discrepancias entre manifiestos y fijar transcripciones canónicas.
+- [ ] Confirmar número de identidades vocales.
+- [ ] Comparar métodos de adaptación de parámetros que no requieran audio de referencia en inferencia.
+- [ ] Revisar licencias de código, pesos y artefactos derivados.
 - [ ] Seleccionar modelo base y método de adaptación.
-- [ ] Preparar manifiestos y pipeline reproducible.
-- [ ] Ejecutar una línea base sin adaptar.
-- [ ] Entrenar y evaluar un checkpoint adaptado.
-- [ ] Medir viabilidad del runtime local y de Android.
+- [ ] Preparar pipeline reproducible.
+- [ ] Ejecutar línea base y experimento controlado, solo cuando los datos estén aprobados.
+- [ ] Evaluar calidad y sobreajuste.
+- [ ] Medir viabilidad del runtime local y Android.
 
-## 7. Modelos y tecnología
+## 7. Estado de implementación
 
-Todavía no se ha seleccionado un modelo base. Cualquier candidato mencionado durante la exploración debe tratarse como opción de investigación, no como decisión ni dependencia del proyecto.
-
-La selección debe basarse en adaptación de parámetros, calidad en español, viabilidad con diez grabaciones, licencia y recursos de inferencia.
-
-## 8. Estado de implementación
-
-A la fecha de esta actualización:
-
-- Repositorio Lynox-spech confirmado en GitHub y con rama predeterminada `main`.
-- El repositorio estaba vacío antes de añadir esta documentación.
+- Repositorio Lynox-spech confirmado en GitHub, rama `main`.
+- Documentos creados: `docs/PLAN.md`, `docs/AVANCES.md`, `docs/DATASET_AUDIT.md`.
 - No hay código de entrenamiento ni runtime implementado.
-- No hay modelo base seleccionado.
-- No hay checkpoint Lynox-spech.
+- No hay modelo base seleccionado ni checkpoint Lynox-spech.
 - No se han transferido grabaciones.
 - No se ha ejecutado entrenamiento en este repositorio.
 
-## 9. Próximo paso
+## 8. Próximo paso
 
-Realizar una auditoría de los diez WAV sin modificar el repositorio original. Después, elaborar una comparación técnica de modelos TTS preentrenados con adaptación real de parámetros y seleccionar el candidato antes de implementar el pipeline.
+Completar una comparación técnica controlada de StyleTTS2 español y Kokoro, centrada en adaptación de parámetros y no en clonación de referencia. En paralelo, completar la revisión auditiva y de integridad de los diez WAV antes de cualquier entrenamiento.
