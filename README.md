@@ -26,6 +26,25 @@ Consulta:
 - [Investigación de modelos](docs/MODEL_RESEARCH.md)
 - [Decisión técnica de modelos](docs/MODEL_SELECTION.md)
 - [Experimento de embedding MeloTTS](experiments/melotts_es_speaker_embedding_poc.json)
+- [Frases de evaluación no vistas](evaluation/prompts_es_unseen.json)
+
+
+### Verificación del checkpoint y evaluación pareada
+
+Después de descargar `checkpoint.pth` y `config.json` desde la revisión fijada en el experimento:
+
+```bash
+python tools/inspect_melotts_base.py --checkpoint RUTA/checkpoint.pth --config RUTA/config.json --output reports/melotts_base_preflight.json
+```
+
+El primer resultado calcula el SHA-256 real del config. Copia ese valor en `base_model.config_sha256` del archivo del experimento y vuelve a ejecutar el preflight. Solo entonces el contrato podrá validar la pareja exacta de artefactos.
+
+Cuando exista un adaptador entrenado y compatible, la comparación base/adaptador sobre ocho frases no vistas se ejecuta con:
+
+```bash
+python tools/synthesize_with_adapter.py --checkpoint RUTA/checkpoint.pth --config RUTA/config.json --adapter RUTA/lynox_speaker_adapter.pt --output-dir workspace/paired_eval
+```
+
 
 ## Dataset
 
