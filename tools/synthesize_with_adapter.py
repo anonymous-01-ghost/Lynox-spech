@@ -64,7 +64,7 @@ def main() -> int:
     except ImportError as exc:
         raise RuntimeError("Install MeloTTS and its inference dependencies first.") from exc
 
-    from tools.melotts_embedding_adapter import load_embedding_adapter
+    from melotts_embedding_adapter import load_embedding_adapter
 
     tts = TTS(
         language="ES",
@@ -73,11 +73,14 @@ def main() -> int:
         config_path=str(config_path),
         ckpt_path=str(checkpoint),
     )
+    config_hash = sha256(config_path)
+    if not base.get("config_sha256") or config_hash != base["config_sha256"]:
+        parser.error("Config SHA-256 is not pinned or differs from the experiment contract.")
     target_id = load_embedding_adapter(
         tts.model,
         adapter_path,
         expected_base_checkpoint_sha256=base["checkpoint_sha256"],
-        expected_base_config_sha256=base["config_sha256"],
+        expected_base_config_sha256=config_hash,
         expected_base_revision=base["revision"],
     )
     source_id = int(base["expected_reference_speaker_id"])
