@@ -81,6 +81,9 @@ def main() -> int:
 
     checkpoint_hash = file_sha256(checkpoint)
     config_hash = file_sha256(config_path)
+    expected_size = base.get("checkpoint_size_bytes")
+    if expected_size is not None and checkpoint.stat().st_size != expected_size:
+        errors.append("Checkpoint byte size does not match the pinned model artifact.")
     expected_hash = base.get("checkpoint_sha256")
     if expected_hash and checkpoint_hash != expected_hash:
         errors.append("Checkpoint SHA-256 does not match the pinned model artifact.")
@@ -117,6 +120,7 @@ def main() -> int:
         "revision": expected_revision,
         "checkpoint_path": str(checkpoint),
         "checkpoint_sha256": checkpoint_hash,
+        "checkpoint_size_bytes": checkpoint.stat().st_size,
         "config_path": str(config_path),
         "config_sha256": config_hash,
         "config_matches_pinned_checkpoint": not expected_hash or checkpoint_hash == expected_hash,
