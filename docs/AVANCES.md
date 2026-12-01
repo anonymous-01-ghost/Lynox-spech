@@ -142,3 +142,19 @@ Ajustar la ruta al clon local real de Lynox-spech si los repositorios no están 
 **Estado:** script incorporado en Lynox-spech (commit `55c817b`). No se ha ejecutado contra los WAV desde GitHub porque la integración de repositorios permite inspeccionar listados y texto, pero no descargar/decodificar los binarios WAV. La auditoría real debe ejecutarse en el equipo local con ambos repositorios disponibles.
 
 **Bloqueo antes de entrenar:** el manifiesto del repositorio original marca `auditory_status=PENDING_REVIEW`, `training_authorized=false` y `production_approved=false`. Por tanto, esta fase es de verificación, no de entrenamiento. Los diez audios siguen siendo el conjunto completo de referencia; no se descarta ninguno ni se agregan otros.
+
+
+## 12. Manifiesto canónico y pruebas de contrato (2026-12-01)
+
+Se incorporó `data/manifests/approved_recordings.json` con metadatos de los diez WAV, hashes SHA-256 reportados por la inspección técnica del repositorio original, formato PCM 24-bit/48 kHz/mono, duraciones, transcripciones confirmadas por el propietario y el split 6 TRAIN / 4 VAL.
+
+También se incorporaron:
+- `tools/validate_dataset_manifest.py`: valida en local los WAV originales contra hashes y metadatos del manifiesto; es de solo lectura.
+- `tests/test_manifest_contract.py`: comprueba el contrato del manifiesto, el inventario exacto de diez grabaciones, el split, las duraciones y las barreras de autorización.
+- `data/manifests/README.md`: documenta la verificación local.
+
+**Control importante:** los diez audios se mantienen en el repositorio original. Solo se copió metadata al nuevo proyecto. Las transcripciones se preservan literalmente según el archivo `transcripciones_confirmadas.json`; no se sustituyen por la transcripción automática ni se corrigen por intuición.
+
+**No se ha ejecutado la validación contra los WAV locales ni los tests en un checkout local**, porque esta integración de GitHub no permite ejecutar el proyecto ni decodificar directamente los binarios del repositorio remoto. Los scripts quedan preparados para ejecutarse desde el equipo local.
+
+**Estado técnico:** manifiesto y pruebas incorporados; integridad binaria pendiente de ejecutar localmente; escucha humana pendiente; autorización de entrenamiento sigue desactivada.
