@@ -182,3 +182,12 @@ La receta oficial de fine-tuning StyleTTS2 describe un ejemplo de aproximadament
 **Decisión:** primero completar auditoría auditiva/técnica y luego ejecutar una prueba controlada de viabilidad. El modelo adaptado deberá sintetizar texto nuevo sin recibir WAV de referencia en cada inferencia. La ruta Android se medirá separadamente; no se añadirá el stack de entrenamiento a la APK.
 
 Fuentes técnicas y criterios completos: [MODEL_SELECTION.md](MODEL_SELECTION.md).
+
+
+## 15. README y verificación CI confirmada (2026-12-01)
+
+Se añadió el `README.md` raíz con objetivo, estado real, reglas del dataset y comandos de verificación local.
+
+Se consultó el historial de GitHub Actions: el workflow **Dataset manifest contract**, ejecución #1 (commit `1199682`), terminó con conclusión **success**. Los pasos `Validate manifest JSON` y `Run manifest contract tests` aparecen completados correctamente.
+
+Esta evidencia confirma el contrato del manifiesto y sus pruebas automatizadas en CI. **No** valida los bytes de los diez WAV, no equivale a una revisión auditiva y no autoriza entrenamiento.
