@@ -233,3 +233,24 @@ La configuración está deliberadamente en `design_only`: no se ha descargado el
 La configuración oficial de MeloTTS-Spanish declara 44.1 kHz, `disable_bert=true`, encoder condicionado por hablante y mapa `ES:0` dentro de una capacidad configurada de 256 IDs. La API oficial documenta inferencia CPU. Sin embargo, el trainer oficial no ofrece directamente la receta exacta de adaptación de este checkpoint español y su preprocesador divide los datos aleatoriamente por hablante; por eso Lynox-spech necesita un trainer propio para respetar 6/4 y mantener todos los cachés fuera de los WAV originales.
 
 La investigación documental y la decisión provisional se actualizaron en `docs/MODEL_RESEARCH.md` y `docs/MODEL_SELECTION.md`.
+
+
+## 18. Puente de datos para MeloTTS implementado (2026-12-01)
+
+Se añadió `tools/prepare_melotts_metadata.py` y su suite `tests/test_melotts_metadata_export.py`.
+
+El preparador:
+- verifica SHA-256 y cabeceras WAV de los diez archivos contra el manifiesto canónico;
+- genera listas MeloTTS separadas para las seis grabaciones TRAIN y las cuatro VAL;
+- conserva las transcripciones confirmadas y usa una etiqueta de hablante estable;
+- apunta a los WAV originales por ruta absoluta: no los copia, remuestrea ni modifica;
+- deja constancia de que hace falta una conversión derivada a 44.1 kHz antes del modelo MeloTTS;
+- advierte que no se puede usar directamente el split aleatorio del preprocesador original de MeloTTS ni permitir que sus cachés escriban junto a los WAV de origen.
+
+Comando previsto cuando ambos repositorios estén clonados en el equipo local:
+
+```bash
+python tools/prepare_melotts_metadata.py "RUTA/LYKENOX-Voice-Engine/datasets/lykenox/identity_voice/recording_v2/nuevos_audios" --output-dir "RUTA/Lynox-spech/workspace/melotts_es"
+```
+
+El script exige que los diez hashes y metadatos coincidan exactamente; si uno cambia o falta, no escribe las listas. La salida es solo metadata de preparación, no un dataset entrenado.
