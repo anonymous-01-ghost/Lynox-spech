@@ -117,3 +117,28 @@ Fuentes y detalles: [docs/MODEL_RESEARCH.md](MODEL_RESEARCH.md).
 - [ ] Seleccionar modelo y método de adaptación.
 
 El repositorio original continúa en modo solo lectura y no se han copiado grabaciones ni iniciado entrenamiento.
+
+
+## 11. Herramienta de auditoría local añadida (2026-12-01)
+
+Se añadió `tools/audit_source_dataset.py` para el siguiente paso verificable: auditar los diez WAV directamente en el entorno local donde está clonado el repositorio original.
+
+La herramienta:
+- exige el inventario exacto `rec_01.wav`…`rec_10.wav`;
+- conserva el split documentado de 6 TRAIN y 4 VAL;
+- calcula SHA-256 de cada archivo y lee metadatos básicos WAV (canales, frecuencia, profundidad, frames y duración);
+- genera un informe JSON opcional;
+- no copia, renombra, modifica ni elimina audios;
+- marca explícitamente `training_authorized=false`.
+
+Uso desde la raíz del repositorio original:
+
+```bash
+python ../Lynox-spech/tools/audit_source_dataset.py datasets/lykenox/identity_voice/recording_v2/nuevos_audios --output audit_report.json
+```
+
+Ajustar la ruta al clon local real de Lynox-spech si los repositorios no están en carpetas hermanas.
+
+**Estado:** script incorporado en Lynox-spech (commit `55c817b`). No se ha ejecutado contra los WAV desde GitHub porque la integración de repositorios permite inspeccionar listados y texto, pero no descargar/decodificar los binarios WAV. La auditoría real debe ejecutarse en el equipo local con ambos repositorios disponibles.
+
+**Bloqueo antes de entrenar:** el manifiesto del repositorio original marca `auditory_status=PENDING_REVIEW`, `training_authorized=false` y `production_approved=false`. Por tanto, esta fase es de verificación, no de entrenamiento. Los diez audios siguen siendo el conjunto completo de referencia; no se descarta ninguno ni se agregan otros.
