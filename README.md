@@ -12,8 +12,11 @@ El resultado buscado es un modelo con parámetros adaptados que pueda generar te
 - Manifiesto con diez grabaciones: 6 TRAIN y 4 VAL.
 - Validadores locales de hashes/metadatos y pruebas de contrato.
 - CI del manifiesto ejecutada correctamente.
-- Comparación técnica inicial de StyleTTS2 y Kokoro.
-- **Sin modelo base seleccionado, sin entrenamiento y sin checkpoint Lynox-spech.**
+- Comparación técnica de StyleTTS2, Kokoro y MeloTTS-Spanish.
+- Prueba de concepto diseñada: adaptación de un embedding persistente de hablante en MeloTTS-Spanish, con el resto del modelo congelado.
+- Exportador de metadata que preserva el split 6 TRAIN / 4 VAL y verifica hashes de los WAV.
+- Gate automatizado que bloquea entrenamiento mientras falten permisos, revisiones y hashes del modelo base.
+- **MeloTTS-Spanish es candidato de investigación, no modelo aprobado; todavía no hay entrenamiento ni checkpoint Lynox-spech.**
 
 Consulta:
 - [Plan de desarrollo](docs/PLAN.md)
@@ -22,6 +25,7 @@ Consulta:
 - [Reconciliación de transcripciones](docs/TRANSCRIPT_RECONCILIATION.md)
 - [Investigación de modelos](docs/MODEL_RESEARCH.md)
 - [Decisión técnica de modelos](docs/MODEL_SELECTION.md)
+- [Experimento de embedding MeloTTS](experiments/melotts_es_speaker_embedding_poc.json)
 
 ## Dataset
 
@@ -38,10 +42,17 @@ Desde la raíz de este repositorio, con una copia local del repositorio original
 ```bash
 python tools/validate_dataset_manifest.py --help
 python tools/audit_source_dataset.py --help
+python tools/validate_experiment_contract.py
 python -m unittest discover -s tests -v
 ```
 
-Los argumentos concretos de los scripts pueden consultarse con `--help`. La auditoría es de solo lectura: no modifica ni copia los WAV.
+Para preparar listas de metadata de MeloTTS, preservando el split original y verificando hashes:
+
+```bash
+python tools/prepare_melotts_metadata.py "RUTA/LYKENOX-Voice-Engine/datasets/lykenox/identity_voice/recording_v2/nuevos_audios" --output-dir workspace/melotts_es
+```
+
+Para comprobar el contrato del experimento, ejecutar `python tools/validate_experiment_contract.py --for-training` solo como comprobación: actualmente debe bloquearse. Los argumentos concretos pueden consultarse con `--help`. Las herramientas de auditoría y exportación son de solo lectura sobre los WAV; los metadatos de salida se guardan en el workspace.
 
 ## Principios técnicos
 
