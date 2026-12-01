@@ -4,12 +4,14 @@ on:
   push:
     paths:
       - "data/manifests/**"
-      - "tests/test_manifest_contract.py"
+      - "tests/**"
+      - "tools/**"
       - ".github/workflows/manifest-contract.yml"
   pull_request:
     paths:
       - "data/manifests/**"
-      - "tests/test_manifest_contract.py"
+      - "tests/**"
+      - "tools/**"
       - ".github/workflows/manifest-contract.yml"
   workflow_dispatch:
 
