@@ -308,3 +308,21 @@ python tools/inspect_melotts_base.py --checkpoint RUTA/checkpoint.pth --config R
 ```
 
 Fuente del artefacto y hashes publicados: https://huggingface.co/myshell-ai/MeloTTS-Spanish/tree/21959a656dc219a1af015f8c9c1b2bdcee9022b5
+
+
+## 22. Prueba de inferencia pareada sin WAV de referencia (2026-12-01)
+
+Se añadieron:
+- `evaluation/prompts_es_unseen.json`: ocho frases españolas nuevas, separadas de los textos del dataset.
+- `tools/synthesize_with_adapter.py`: carga el checkpoint español local y el adaptador persistente, y genera dos WAV por frase: hablante base ES:0 y hablante adaptado. No proporciona grabaciones de referencia a la inferencia.
+- `tests/test_unseen_prompt_suite.py`: valida que el conjunto de frases sea único y no se declare como transcripciones de entrenamiento.
+
+El generador verifica el SHA-256 del checkpoint y exige que el SHA-256 del config esté fijado en el contrato. El informe guarda hashes de cada WAV generado y declara explícitamente que no hubo entrenamiento ni audio de referencia.
+
+Ejecución futura, una vez exista un adaptador entrenado y aprobado:
+
+```bash
+python tools/synthesize_with_adapter.py --checkpoint RUTA/checkpoint.pth --config RUTA/config.json --adapter RUTA/lynox_speaker_adapter.pt --output-dir workspace/paired_eval
+```
+
+Esto todavía no genera muestras en el repositorio remoto: necesita los artefactos locales y un adaptador realmente entrenado. Las frases sirven para comparar inteligibilidad, pronunciación, ritmo y consistencia en texto no visto.
