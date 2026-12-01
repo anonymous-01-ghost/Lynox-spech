@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-12-01  
 **Rama:** `main`  
-**Estado general:** documentación, auditoría documental inicial y búsqueda preliminar de modelos. Sin entrenamiento ni modelo elegido.
+**Estado general:** documentación, auditoría documental inicial y comparación preliminar de modelos. Sin entrenamiento ni modelo elegido.
 
 ## 1. Objetivo confirmado
 
