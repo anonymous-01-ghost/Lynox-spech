@@ -273,3 +273,15 @@ El módulo ahora:
 Se añadieron pruebas con un modelo sintético para comprobar que las demás filas y capas permanecen intactas, y que un adaptador no se carga sobre una base con hashes/revisión diferentes. Las pruebas requieren PyTorch; en CI sin PyTorch quedan omitidas explícitamente.
 
 **Importante:** esto resuelve el aislamiento del parámetro, no el objetivo de entrenamiento. Aún falta implementar y validar el bucle de optimización VITS/MeloTTS con pérdidas acústicas/adversariales apropiadas y evaluación en VAL. No se debe entrenar el embedding usando una pérdida inventada ni una comparación directa de WAV que ignore el alineamiento. La ejecución permanece bloqueada por las autorizaciones y revisiones del dataset.
+
+
+## 20. Auditoría del trainer oficial y ajuste de alcance (2026-12-01)
+
+Se revisó `melo/models.py` y `melo/train.py` del proyecto oficial. Se confirmó `SynthesizerTrn.emb_g.weight` como matriz real de embeddings. También se comprobó que la receta VITS2 usa varias pérdidas de generador (adversarial, feature matching, mel L1, duración y KL) y discriminadores separados; el script oficial está orientado a CUDA/DDP y no es una receta directa para entrenar solo una fila del embedding del checkpoint español.
+
+Por ello, el estado queda delimitado con precisión:
+- **Implementado:** aislamiento de la fila de embedding, congelación de los demás pesos, máscara de gradientes, optimizador sin weight decay y exportación/carga de un pequeño adaptador con comprobación de hashes.
+- **No implementado todavía:** bucle VITS2 de optimización, política de discriminadores, evaluación acústica automática y comparación de identidad contra el modelo base.
+- **No ejecutado:** entrenamiento y generación de una voz Lynox.
+
+Se añadió un job CI específico que instala PyTorch CPU y ejecuta las pruebas reales del adaptador; el job de contrato general mantiene la suite ligera sin instalar PyTorch.
