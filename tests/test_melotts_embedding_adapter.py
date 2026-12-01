@@ -19,9 +19,12 @@ if torch is not None:
     SPEC.loader.exec_module(MODULE)
 
 
+FakeSynthesizerBase = nn.Module if nn is not None else object
+
+
 @unittest.skipIf(torch is None, "PyTorch is an optional research dependency")
 class MeloTtsEmbeddingAdapterTest(unittest.TestCase):
-    class FakeSynthesizer(nn.Module):
+    class FakeSynthesizer(FakeSynthesizerBase):
         def __init__(self):
             super().__init__()
             self.emb_g = nn.Embedding(8, 256)
