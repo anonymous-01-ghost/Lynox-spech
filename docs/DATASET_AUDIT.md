@@ -82,3 +82,16 @@ Se puede continuar la evaluación documental de modelos TTS y métodos de adapta
 - `README.md` y `PROJECT_STATUS_AND_NEXT_STEPS.md`
 
 El repositorio original permanece sin cambios.
+
+
+## 8. Manifiesto canónico de Lynox-spech
+
+Se creó `data/manifests/approved_recordings.json` en el repositorio nuevo como snapshot de metadata. Contiene exactamente los diez nombres, transcripciones confirmadas por el propietario, split 6 TRAIN / 4 VAL, formato reportado PCM_24/48 kHz/mono, duraciones y SHA-256 registrados en `revision_tecnica.json` del repositorio original.
+
+La suma de duraciones redondeadas del manifiesto es 96.765 s (TRAIN 62.743 s; VAL 34.022 s). Los valores fuente de mayor precisión aparecen en la tabla de inventario de esta auditoría.
+
+Se añadió `tools/validate_dataset_manifest.py` para contrastar los hashes y metadatos con los WAV originales en un checkout local. Hasta ejecutar esa herramienta, los hashes se consideran valores declarados por la inspección técnica del proyecto fuente, no una verificación binaria independiente realizada en Lynox-spech.
+
+Se añadieron pruebas de contrato en `tests/test_manifest_contract.py` para evitar que cambios posteriores reduzcan el conjunto, alteren el split o abran accidentalmente las barreras de autorización.
+
+**Aclaración de estado:** el manifiesto registra las transcripciones como confirmadas por el propietario, pero conserva `auditory_quality_status=PENDING_REVIEW`, `training_authorized=false` y `production_approved=false`. La metadata no acredita que los audios se hayan escuchado ni que pertenezcan a una sola identidad vocal.
