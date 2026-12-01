@@ -122,3 +122,53 @@ La investigación separa dos preguntas que no deben mezclarse:
 2. **¿Podemos ejecutar un TTS preentrenado localmente en Android?** Sí hay demostraciones públicas para Kokoro, pero falta probar que el modelo personalizado resultante pueda exportarse y ejecutarse con el mismo runtime.
 
 Por tanto, no se selecciona todavía StyleTTS2 ni Kokoro como arquitectura final. La siguiente decisión debe basarse en una prueba técnica mínima que demuestre adaptación fija de identidad, síntesis sin WAV de referencia, y ruta de exportación compatible con Android.
+
+
+## 10. Candidato adicional: MeloTTS-Spanish (revisión del código oficial, 2026-12-01)
+
+### Evidencia directa del repositorio y checkpoint
+
+Se revisó el código de entrenamiento y la configuración publicada del checkpoint español, no solo una descripción general:
+
+- Repositorio oficial: `myshell-ai/MeloTTS`, licencia de código MIT.
+- El proyecto declara soporte de español y documenta inferencia local mediante `TTS(language='ES', device='cpu')`.
+- El modelo publicado `myshell-ai/MeloTTS-Spanish` usa 44.1 kHz, `disable_bert=true`, encoder condicionado por hablante y `n_speakers=256`; su mapa publicado solo registra `ES: 0`.
+- La arquitectura contiene un embedding de hablante de dimensión 256 (`gin_channels=256`). La fila 1 no debe tratarse como una voz aprendida: el checkpoint solo publica el identificador español `ES:0`.
+- La receta oficial de entrenamiento recibe metadata con el formato `ruta.wav|speaker|language|texto`. Su preprocesador selecciona aleatoriamente hasta cuatro muestras de validación por hablante. Ese comportamiento no es compatible directamente con el split fijo TRAIN/VAL de Lynox-spech.
+- El trainer oficial arranca con checkpoints genéricos `G.pth`, `D.pth` y `DUR.pth`, usa `torchrun`/CUDA y no documenta como receta lista para usar la adaptación de una nueva identidad desde el checkpoint español publicado.
+
+### Lectura técnica
+
+MeloTTS-Spanish es el candidato más práctico para la **primera línea base española local**. Se propone estudiar una adaptación mínima de la fila de embedding de hablante: copiar la fila conocida `ES:0` a una fila de destino, congelar todos los demás parámetros y optimizar únicamente esa fila con TRAIN. El resultado, si funciona, sería un parámetro de identidad persistente cargado junto al checkpoint; la generación no recibiría un WAV de referencia.
+
+Esto no demuestra que una fila de embedding pueda aprender una identidad nueva desde 62.743 segundos. El checkpoint español publicado solo expone un hablante español, así que la transferencia del embedding es una hipótesis de viabilidad. Debe compararse contra la voz base y descartarse si no conserva inteligibilidad, prosodia y consistencia de identidad.
+
+### Riesgos y adaptaciones necesarias
+
+1. Implementar un trainer propio y pequeño que inicialice desde el checkpoint español exacto; no asumir que el trainer oficial descarga/carga ese checkpoint como punto de partida.
+2. Congelar los pesos base y permitir gradiente exclusivamente para la fila de embedding de destino.
+3. Mantener el split 6 TRAIN / 4 VAL de Lynox-spech; no ejecutar el split aleatorio por hablante del preprocesador oficial.
+4. Remuestrear de 48 kHz a 44.1 kHz en un workspace derivado y aislado, nunca sobre los WAV originales.
+5. Mantener archivos de caché `.bert.pt`, `.spec.pt` y derivados fuera de la carpeta fuente; el cargador oficial puede escribirlos junto al WAV.
+6. Fijar por hash la revisión exacta del checkpoint, config y código antes de entrenar.
+7. Medir la inferencia CPU y, en una fase distinta, investigar conversión/runtime Android. El soporte CPU documentado no equivale a soporte Android.
+
+**Estado:** candidato principal para una prueba de concepto de identidad persistente; no es todavía la selección de producción y no hay entrenamiento autorizado.
+
+Fuentes revisadas:
+- https://github.com/myshell-ai/MeloTTS
+- https://github.com/myshell-ai/MeloTTS/blob/main/docs/training.md
+- https://github.com/myshell-ai/MeloTTS/blob/main/melo/preprocess_text.py
+- https://github.com/myshell-ai/MeloTTS/blob/main/melo/train.py
+- https://huggingface.co/myshell-ai/MeloTTS-Spanish
+- https://huggingface.co/myshell-ai/MeloTTS-Spanish/resolve/main/config.json
+
+## 11. Estado comparativo revisado
+
+| Candidato | Ventaja concreta | Limitación que impide seleccionarlo ya | Próximo uso |
+|---|---|---|---|
+| MeloTTS-Spanish | Base española, CPU local, speaker embedding condicionado | Un hablante español publicado; adaptación de embedding aún no demostrada | Primera prueba de identidad persistente |
+| StyleTTS2 | Código de fine-tuning disponible y evidencia de resultados en español | Su demo de fine-tuning usa ~15 minutos; nuestro TRAIN es ~1 minuto y requiere adaptar frontend/PL-BERT | Respaldo si el embedding de Melo no generaliza |
+| Kokoro-82M | Runtime offline ligero, con demos Android | Fine-tuning comunitario localizado no demuestra español ni nuestro volumen | Investigar solo si la exportación Android se vuelve prioritaria |
+
+No se inicia entrenamiento: faltan aprobación auditiva, revisión audio-texto, permiso explícito vigente en el manifiesto y hashes fijados del modelo base.
