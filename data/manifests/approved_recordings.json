@@ -125,5 +125,7 @@
     "Owner-confirmed transcripts must remain verbatim; corrections require explicit owner review.",
     "A successful hash/format check does not constitute auditory approval or training authorization.",
     "Do not use validation recordings to update model weights."
-  ]
+  ],
+  "transcript_authority": "datasets/lykenox/identity_voice/recording_v2/nuevos_audios/transcripciones_confirmadas.json",
+  "transcript_authority_note": "Use this owner-confirmed file verbatim as the current text source. The separate recapture batch manifest contains textual variants; see docs/TRANSCRIPT_RECONCILIATION.md. No automatic reconciliation or edits are permitted."
 }
