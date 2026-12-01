@@ -41,11 +41,16 @@ class MeloTtsEmbeddingAdapterTest(unittest.TestCase):
         )
 
         loss = model.emb_g(torch.tensor([1, 2])).sum()
+        optimizer = MODULE.build_embedding_optimizer(model, learning_rate=0.01)
+        self.assertEqual(optimizer.param_groups[0]["weight_decay"], 0.0)
         loss.backward()
         self.assertTrue(torch.equal(weight.grad[0], torch.zeros_like(weight.grad[0])))
         self.assertTrue(torch.count_nonzero(weight.grad[1]).item() > 0)
         self.assertTrue(torch.equal(weight.grad[2], torch.zeros_like(weight.grad[2])))
         self.assertTrue(torch.equal(model.decoder.weight, decoder_before))
+        self.assertTrue(torch.equal(weight[2], other_before))
+        optimizer.step()
+        self.assertTrue(torch.equal(weight[0], source_before))
         self.assertTrue(torch.equal(weight[2], other_before))
         hook.remove()
 
