@@ -145,3 +145,10 @@ Fuentes:
 - https://github.com/myshell-ai/MeloTTS/blob/main/melo/train.py
 - https://huggingface.co/myshell-ai/MeloTTS-Spanish
 - https://huggingface.co/myshell-ai/MeloTTS-Spanish/resolve/main/config.json
+
+
+## 10. Precisión de implementación MeloTTS (2026-12-01)
+
+El punto real de identidad del modelo oficial es `SynthesizerTrn.emb_g.weight`. La prueba apunta a `emb_g.weight[1]`, inicializada desde la fila española `ES:0`. El código de aislamiento de parámetros ya existe, pero **no equivale a un trainer funcional**: el trainer VITS2 oficial combina pérdidas adversariales, feature matching, mel, duración y KL, y entrena discriminadores por separado. La adaptación requiere integrar ese objetivo de forma controlada y comprobar si el pequeño dataset puede sostenerlo.
+
+La siguiente pieza de implementación debe ser el bucle de optimización y evaluación, no más cambios cosméticos al manifiesto. La prueba se mantiene sin ejecutar hasta que se cumplan las barreras de autorización y revisión.
