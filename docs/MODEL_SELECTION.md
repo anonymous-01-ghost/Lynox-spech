@@ -110,3 +110,38 @@ Por tanto, esta decisión no cambia las barreras del manifiesto y no autoriza en
 - Demostración Android offline basada en sherpa-onnx: https://github.com/icommori/sherpa_tts_android_demo
 
 Los repositorios comunitarios y demostraciones sirven como evidencia de investigación; no se consideran garantía de calidad, compatibilidad ni licencia de un artefacto personalizado.
+
+
+## 9. Revisión ampliada y nuevo candidato prioritario de prueba (2026-12-01)
+
+La revisión directa del código oficial y del checkpoint español de MeloTTS cambia el orden de investigación:
+
+**Primera prueba propuesta: MeloTTS-Spanish, adaptando solo un embedding persistente de hablante.**
+
+Datos verificables del checkpoint publicado:
+- 44.1 kHz y `disable_bert=true`;
+- encoder condicionado por hablante;
+- capacidad configurada para 256 IDs, con el mapa español publicado `ES:0`;
+- el repositorio oficial documenta inferencia CPU y licencia MIT;
+- el repositorio incluye un trainer VITS2, aunque su receta predeterminada utiliza checkpoints genéricos y no es una adaptación lista para usar del checkpoint español específico.
+
+La hipótesis experimental es copiar el embedding conocido `ES:0` a una fila nueva y entrenar solo esa fila con TRAIN, congelando el resto de los parámetros. Se obtendría un parámetro de identidad almacenado en el checkpoint, no un WAV de referencia requerido por solicitud. **Esto es una hipótesis de prueba, no una capacidad demostrada con nuestros audios.**
+
+Antes de implementarlo como entrenamiento se debe construir un trainer acotado que:
+1. inicialice desde el checkpoint español exacto;
+2. actualice solamente el embedding de destino;
+3. mantenga los seis audios TRAIN y los cuatro VAL sin división aleatoria;
+4. almacene todos los derivados fuera de los archivos originales;
+5. evalúe frases no vistas y comparación contra el checkpoint base.
+
+Se añadió el contrato de experimento `experiments/melotts_es_speaker_embedding_poc.json` y el validador `tools/validate_experiment_contract.py`. El validador permite comprobar el diseño, pero su modo `--for-training` debe fallar mientras falte autorización, revisión auditiva, revisión de transcripciones o hashes inmutables de checkpoint/config.
+
+**Orden actual:** MeloTTS-Spanish para primera prueba de identidad persistente; StyleTTS2 como alternativa de fine-tuning; Kokoro como línea secundaria de evaluación de runtime. No hay selección de producción ni entrenamiento iniciado.
+
+Fuentes:
+- https://github.com/myshell-ai/MeloTTS
+- https://github.com/myshell-ai/MeloTTS/blob/main/docs/training.md
+- https://github.com/myshell-ai/MeloTTS/blob/main/melo/preprocess_text.py
+- https://github.com/myshell-ai/MeloTTS/blob/main/melo/train.py
+- https://huggingface.co/myshell-ai/MeloTTS-Spanish
+- https://huggingface.co/myshell-ai/MeloTTS-Spanish/resolve/main/config.json
