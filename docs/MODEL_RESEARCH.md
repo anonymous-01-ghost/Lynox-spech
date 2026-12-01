@@ -172,3 +172,19 @@ Fuentes revisadas:
 | Kokoro-82M | Runtime offline ligero, con demos Android | Fine-tuning comunitario localizado no demuestra español ni nuestro volumen | Investigar solo si la exportación Android se vuelve prioritaria |
 
 No se inicia entrenamiento: faltan aprobación auditiva, revisión audio-texto, permiso explícito vigente en el manifiesto y hashes fijados del modelo base.
+
+
+## 11. Auditoría del punto de adaptación y del entrenamiento MeloTTS (2026-12-01)
+
+La inspección directa de `melo/models.py` confirma que el parámetro de identidad del generador es `SynthesizerTrn.emb_g.weight`. El generador consulta la fila del hablante y usa el vector como condición en encoder de texto, encoder posterior, flow y decoder. La configuración experimental ahora apunta a `emb_g.weight[1]`, no a un nombre genérico inventado.
+
+El código oficial `melo/train.py` muestra que el entrenamiento VITS2 no consiste en minimizar solo una pérdida de audio: el generador se optimiza con pérdida adversarial, feature matching, mel L1, duración y KL; se entrenan además discriminadores de audio y, si está habilitado, de duración. El entrenamiento oficial depende de CUDA/DDP y de loaders/cachés propios. Por tanto, no es correcto declarar que el adaptador ya tiene un entrenador completo solo por congelar pesos y enmascarar gradientes.
+
+El componente `tools/melotts_embedding_adapter.py` resuelve exclusivamente el aislamiento del parámetro:
+- copia el embedding español base a la fila de destino;
+- congela el resto del generador;
+- aplica máscara de gradiente para actualizar solo la fila elegida;
+- usa Adam sin weight decay para que las demás filas no se muevan por regularización;
+- exporta un artefacto que contiene solo el vector y los hashes/revisión de la base.
+
+**Pendiente de ingeniería:** implementar un bucle de entrenamiento específico que reutilice correctamente las pérdidas VITS2, determine si se necesitan discriminadores preentrenados o congelados, y mida sobreajuste con el split VAL. No se ha iniciado ni ejecutado ese bucle.
