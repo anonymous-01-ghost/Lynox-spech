@@ -19,3 +19,6 @@ python -m unittest discover -s tests -v
 The WAV validator checks the actual files against their hashes and PCM metadata. A passing result verifies file integrity only; it does not mean the recordings have been listened to, approved for training, or confirmed to contain one speaker identity.
 
 Never use VAL recordings to update model weights. Keep all ten originals unchanged.
+
+
+The transcript strings are sourced verbatim from the original repository's `nuevos_audios/transcripciones_confirmadas.json`, identified there as the current owner-confirmed reference. A separate recapture-batch manifest contains variants; see `docs/TRANSCRIPT_RECONCILIATION.md`. Do not silently replace these strings or reconcile them by guesswork. Human listening remains required before training.
