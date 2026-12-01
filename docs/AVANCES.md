@@ -326,3 +326,17 @@ python tools/synthesize_with_adapter.py --checkpoint RUTA/checkpoint.pth --confi
 ```
 
 Esto todavía no genera muestras en el repositorio remoto: necesita los artefactos locales y un adaptador realmente entrenado. Las frases sirven para comparar inteligibilidad, pronunciación, ritmo y consistencia en texto no visto.
+
+
+## 23. Diseño del entrenamiento acotado del adaptador (2026-12-01)
+
+Se añadió `docs/ADAPTER_TRAINING_DESIGN.md`, con un diseño técnico del bucle de adaptación antes de implementarlo. La documentación se basa en la inspección directa de `melo/api.py` y `melo/train.py` oficiales.
+
+Se verificó que:
+- la API `TTS` acepta rutas locales de config y checkpoint, carga `checkpoint_dict["model"]), y su método `tts_to_file` acepta un ID de hablante;
+- el trainer oficial usa CUDA/DDP, optimiza generador y discriminadores por separado y no respeta automáticamente nuestro split congelado;
+- congelar los discriminadores no debe cortar el gradiente que atraviesa sus operaciones hacia el audio generado; sus parámetros deben quedar congelados, pero el grafo hacia el embedding debe seguir activo.
+
+El diseño define pérdidas acústicas/adversariales, preparación aislada de features, prueba de gradientes de un solo paso, protocolo de entrenamiento, criterios de evaluación y barreras de autorización. Se deja explícito que no se debe inventar una pérdida de identidad ni ejecutar el trainer oficial sin adaptarlo.
+
+**Resultado de esta fase:** el camino técnico queda especificado con mayor precisión, pero el bucle ejecutable sigue pendiente. No se descargó el checkpoint, no se procesaron los WAV, no se entrenó y no existe todavía un adaptador Lynox final.
