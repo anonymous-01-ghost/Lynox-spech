@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "experiment_id": "melotts-es-speaker-embedding-poc-001",
+  "status": "design_only",
+  "purpose": "Test whether a persistent learned speaker-embedding row in a Spanish pretrained TTS can capture the target identity while all other base parameters remain frozen.",
+  "dataset_manifest": "data/manifests/approved_recordings.json",
+  "training_authorized": false,
+  "auditory_review_status": "PENDING_REVIEW",
+  "transcript_review_status": "PENDING_REVIEW",
+  "base_model": {
+    "repository": "myshell-ai/MeloTTS",
+    "checkpoint": "myshell-ai/MeloTTS-Spanish",
+    "revision": "main",
+    "language": "ES",
+    "license": "MIT",
+    "expected_sample_rate_hz": 44100,
+    "expected_reference_speaker_id": 0,
+    "expected_speaker_capacity": 256,
+    "checkpoint_sha256": null,
+    "config_sha256": null
+  },
+  "adaptation": {
+    "method": "speaker_embedding_only",
+    "target_speaker_id": 1,
+    "initialize_from_speaker_id": 0,
+    "trainable_scope": [
+      "speaker_embedding.weight[1]"
+    ],
+    "frozen_scope": [
+      "text_frontend",
+      "text_encoder",
+      "duration_predictor",
+      "posterior_encoder",
+      "flow",
+      "decoder",
+      "vocoder",
+      "all_other_speaker_embeddings"
+    ],
+    "training_split": "TRAIN",
+    "validation_split": "VAL",
+    "reference_audio_required_at_inference": false
+  },
+  "train_files": [
+    "rec_02.wav",
+    "rec_04.wav",
+    "rec_05.wav",
+    "rec_06.wav",
+    "rec_07.wav",
+    "rec_08.wav"
+  ],
+  "validation_files": [
+    "rec_01.wav",
+    "rec_03.wav",
+    "rec_09.wav",
+    "rec_10.wav"
+  ],
+  "train_duration_seconds": 62.743,
+  "validation_duration_seconds": 34.022,
+  "notes": [
+    "This is a feasibility experiment design, not an approved training run.",
+    "The Spanish checkpoint currently maps ES to speaker ID 0; ID 1 is only a reserved target slot until its embedding is trained.",
+    "Copying the base speaker embedding into the new slot is a proposed initialization, not a validated adaptation method.",
+    "Do not use the MeloTTS default preprocessing split because it randomly selects validation items per speaker and would violate the frozen 6/4 source split.",
+    "Do not write derived .bert.pt or .spec.pt files next to source WAVs; all derived artifacts must live in an isolated workspace.",
+    "Source WAVs remain unchanged and in LYKENOX-Voice-Engine."
+  ]
+}
