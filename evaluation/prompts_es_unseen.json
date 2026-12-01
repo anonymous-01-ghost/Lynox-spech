@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "suite_id": "lynox-es-unseen-prompts-v1",
+  "language": "ES",
+  "purpose": "Paired inference comparison of the unmodified Spanish base speaker and the persistent Lynox speaker adapter on text not used in the ten-recording training set.",
+  "contains_training_transcripts": false,
+  "prompts": [
+    {
+      "id": "es01",
+      "text": "Esta tarde revisaremos las ideas principales y organizaremos las tareas pendientes."
+    },
+    {
+      "id": "es02",
+      "text": "Cuando el tren llegó a la estación, varias personas comenzaron a buscar sus asientos."
+    },
+    {
+      "id": "es03",
+      "text": "La biblioteca abre temprano y ofrece un espacio tranquilo para leer y estudiar."
+    },
+    {
+      "id": "es04",
+      "text": "Mañana prepararemos una lista de compras antes de salir de casa."
+    },
+    {
+      "id": "es05",
+      "text": "El equipo presentó una propuesta sencilla, clara y fácil de entender."
+    },
+    {
+      "id": "es06",
+      "text": "Aunque el día comenzó nublado, por la tarde apareció un cielo despejado."
+    },
+    {
+      "id": "es07",
+      "text": "Por favor, confirma la dirección y la hora antes de iniciar el recorrido."
+    },
+    {
+      "id": "es08",
+      "text": "La tecnología puede facilitar el aprendizaje cuando se utiliza con criterio."
+    }
+  ]
+}
