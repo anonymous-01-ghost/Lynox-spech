@@ -71,6 +71,8 @@ def evaluate(config_path: Path, for_training: bool) -> tuple[dict, int]:
         errors.append("Inference must not require a reference WAV.")
     if adaptation.get("method") != "speaker_embedding_only":
         errors.append("This experiment contract is specifically for speaker_embedding_only.")
+    if adaptation.get("trainable_scope") != [f"emb_g.weight[{adaptation.get(chr(116)+chr(97)+chr(114)+chr(103)+chr(101)+chr(116)+chr(95)+chr(115)+chr(112)+chr(101)+chr(97)+chr(107)+chr(101)+chr(114)+chr(95)+chr(105)+chr(100))}]"]:
+        errors.append("Trainable scope must target only the configured MeloTTS emb_g row.")
     if config.get("status") != "design_only":
         errors.append("Experiment must remain design_only until a separately reviewed run config is created.")
 
