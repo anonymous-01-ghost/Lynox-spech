@@ -10,14 +10,17 @@
   "base_model": {
     "repository": "myshell-ai/MeloTTS",
     "checkpoint": "myshell-ai/MeloTTS-Spanish",
-    "revision": "main",
+    "revision": "21959a656dc219a1af015f8c9c1b2bdcee9022b5",
     "language": "ES",
     "license": "MIT",
     "expected_sample_rate_hz": 44100,
     "expected_reference_speaker_id": 0,
     "expected_speaker_capacity": 256,
-    "checkpoint_sha256": null,
-    "config_sha256": null
+    "checkpoint_sha256": "9077a7e7e5fd8e42f3f922641c401f1936971c08465a3e7ccb19d57a659e72ae",
+    "config_sha256": null,
+    "checkpoint_size_bytes": 207860748,
+    "config_source": "https://huggingface.co/myshell-ai/MeloTTS-Spanish/resolve/21959a656dc219a1af015f8c9c1b2bdcee9022b5/config.json",
+    "checkpoint_source": "https://huggingface.co/myshell-ai/MeloTTS-Spanish/resolve/21959a656dc219a1af015f8c9c1b2bdcee9022b5/checkpoint.pth"
   },
   "adaptation": {
     "method": "speaker_embedding_only",
