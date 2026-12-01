@@ -25,6 +25,7 @@ Consulta:
 - [Reconciliación de transcripciones](docs/TRANSCRIPT_RECONCILIATION.md)
 - [Investigación de modelos](docs/MODEL_RESEARCH.md)
 - [Decisión técnica de modelos](docs/MODEL_SELECTION.md)
+- [Diseño del entrenamiento del adaptador](docs/ADAPTER_TRAINING_DESIGN.md)
 - [Experimento de embedding MeloTTS](experiments/melotts_es_speaker_embedding_poc.json)
 - [Frases de evaluación no vistas](evaluation/prompts_es_unseen.json)
 
