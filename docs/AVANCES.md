@@ -285,3 +285,26 @@ Por ello, el estado queda delimitado con precisión:
 - **No ejecutado:** entrenamiento y generación de una voz Lynox.
 
 Se añadió un job CI específico que instala PyTorch CPU y ejecuta las pruebas reales del adaptador; el job de contrato general mantiene la suite ligera sin instalar PyTorch.
+
+
+## 21. Preflight del checkpoint español añadido (2026-12-01)
+
+Se añadió `tools/inspect_melotts_base.py` y `tests/test_melotts_base_preflight.py`.
+
+El preflight local:
+- comprueba los valores críticos de `config.json` (44.1 kHz, ES:0, 256 hablantes, 256 canales de condición y BERT desactivado);
+- calcula SHA-256 del checkpoint y del config;
+- carga el checkpoint con `torch.load(weights_only=True)`;
+- verifica que exista `model.emb_g.weight` y comprueba sus dimensiones;
+- compara el hash del checkpoint con el publicado en el experimento;
+- no altera archivos ni inicia entrenamiento.
+
+El experimento quedó fijado a la revisión inmutable `21959a656dc219a1af015f8c9c1b2bdcee9022b5`. La ficha del repositorio publica para `checkpoint.pth` SHA-256 `9077a7e7e5fd8e42f3f922641c401f1936971c08465a3e7ccb19d57a659e72ae` y tamaño 207,860,748 bytes. El SHA-256 del config se obtendrá del archivo descargado localmente mediante el preflight; no se inventa ni se copia de un valor no verificado.
+
+Comando una vez descargados ambos archivos de esa misma revisión:
+
+```bash
+python tools/inspect_melotts_base.py --checkpoint RUTA/checkpoint.pth --config RUTA/config.json --output reports/melotts_base_preflight.json
+```
+
+Fuente del artefacto y hashes publicados: https://huggingface.co/myshell-ai/MeloTTS-Spanish/tree/21959a656dc219a1af015f8c9c1b2bdcee9022b5
