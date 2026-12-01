@@ -167,3 +167,18 @@ Al cotejar la fuente vigente `nuevos_audios/transcripciones_confirmadas.json` co
 Se fijó como fuente de texto para Lynox-spech el JSON confirmado por el propietario, porque el archivo original `revision_frases_y_orden.md` lo identifica expresamente como referencia vigente. El manifiesto conserva esos textos literalmente. No se aplicaron correcciones automáticas ni se mezclaron versiones.
 
 Se creó `docs/TRANSCRIPT_RECONCILIATION.md` con las diferencias y el procedimiento de resolución. La revisión auditiva de las diez grabaciones sigue pendiente; por tanto, el texto está confirmado por el propietario, pero aún no se ha cotejado auditivamente en este proyecto.
+
+
+## 14. Decisión técnica de modelos (2026-12-01)
+
+Se añadió `docs/MODEL_SELECTION.md` con una matriz comparativa y una decisión técnica explícita:
+
+- StyleTTS2 queda como candidato principal de investigación por la evidencia de adaptación orientada a español.
+- Kokoro-82M queda como candidato secundario por su ruta de inferencia offline y la posibilidad de Android mediante sherpa-onnx.
+- Ninguno se declara modelo final ni se inicia entrenamiento.
+
+La receta oficial de fine-tuning StyleTTS2 describe un ejemplo de aproximadamente una hora de audio; el TRAIN disponible tiene 62.743 segundos. La receta comunitaria Kokoro no demuestra adaptación de español latinoamericano con este volumen ni compatibilidad Android del voicepack personalizado.
+
+**Decisión:** primero completar auditoría auditiva/técnica y luego ejecutar una prueba controlada de viabilidad. El modelo adaptado deberá sintetizar texto nuevo sin recibir WAV de referencia en cada inferencia. La ruta Android se medirá separadamente; no se añadirá el stack de entrenamiento a la APK.
+
+Fuentes técnicas y criterios completos: [MODEL_SELECTION.md](MODEL_SELECTION.md).
