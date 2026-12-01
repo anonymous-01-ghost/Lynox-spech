@@ -63,6 +63,30 @@ def configure_embedding_only(
     return weight, hook
 
 
+
+def build_embedding_optimizer(model: Any, learning_rate: float = 1e-3):
+    """Create a zero-weight-decay optimizer for the single embedding matrix.
+
+    Gradient masking protects non-target rows; zero weight decay is also
+    required so decoupled/ L2 regularization cannot move rows with zero grads.
+    """
+    import torch
+
+    if learning_rate <= 0:
+        raise ValueError("learning_rate must be positive")
+    if not hasattr(model, "emb_g") or not hasattr(model.emb_g, "weight"):
+        raise ValueError("Model does not expose emb_g.weight")
+    parameter = model.emb_g.weight
+    if not parameter.requires_grad:
+        raise ValueError("Call configure_embedding_only before building optimizer")
+    unexpected = [
+        name for name, p in model.named_parameters()
+        if p.requires_grad and name != "emb_g.weight"
+    ]
+    if unexpected:
+        raise ValueError(f"Unexpected trainable parameters: {unexpected}")
+    return torch.optim.Adam([parameter], lr=learning_rate, weight_decay=0.0)
+
 def export_embedding_adapter(
     model: Any,
     target_speaker_id: int,
