@@ -94,3 +94,26 @@ Estos enlaces son pistas de investigación, no aprobación de licencias ni selec
 ## 8. Próximo paso
 
 Completar una comparación técnica controlada de StyleTTS2 español y Kokoro, centrada en adaptación de parámetros y no en clonación de referencia. En paralelo, completar la revisión auditiva y de integridad de los diez WAV antes de cualquier entrenamiento.
+
+
+## 9. Investigación técnica ampliada (2026-12-01)
+
+Se revisó la receta oficial de fine-tuning de StyleTTS2: su ejemplo publicado utiliza aproximadamente una hora de audio y 50 epochs. Nuestro split TRAIN tiene aproximadamente 63 segundos, por lo que la receta convencional no se puede trasladar directamente ni se debe prometer que funcionará.
+
+También se confirmó que Kokoro tiene una receta comunitaria de adaptación single-speaker de dos etapas que exporta checkpoint .pth y voicepack .pt, pero el ejemplo es alemán y no demuestra español latinoamericano ni adaptación fiable con nuestro volumen de datos. Por separado, hay implementaciones públicas de Kokoro ejecutándose localmente en Android mediante sherpa-onnx; esto acredita una posible ruta de runtime, no la compatibilidad del voicepack personalizado de Lynox-spech.
+
+**Conclusión:** se mantienen StyleTTS2 y Kokoro como candidatos de investigación, sin selección final. Debemos demostrar por separado (a) aprendizaje de identidad vocal fija con el dataset disponible y (b) exportación/ejecución local Android del artefacto personalizado.
+
+Fuentes y detalles: [docs/MODEL_RESEARCH.md](MODEL_RESEARCH.md).
+
+## 10. Estado actualizado
+
+- [x] Ampliar revisión documental de la receta de fine-tuning StyleTTS2.
+- [x] Revisar pipeline comunitario Kokoro y su salida de checkpoint/voicepack.
+- [x] Encontrar evidencia de inferencia Kokoro local en Android.
+- [ ] Validar físicamente los diez WAV (sigue pendiente recibir el ZIP).
+- [ ] Confirmar transcripciones canónicas e identidades vocales.
+- [ ] Probar compatibilidad del artefacto personalizado con un runtime Android.
+- [ ] Seleccionar modelo y método de adaptación.
+
+El repositorio original continúa en modo solo lectura y no se han copiado grabaciones ni iniciado entrenamiento.
