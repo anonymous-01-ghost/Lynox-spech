@@ -84,3 +84,41 @@ Fuente: https://github.com/coqui-ai/TTS/blob/dev/docs/source/finetuning.md
 3. Verificar Kokoro fine-tuning para español, frontend y dependencias.
 4. Hacer una matriz con artefactos exactos, licencia, parámetros que se actualizan, tamaño, VRAM de entrenamiento, RAM/CPU de inferencia y ruta Android.
 5. Solo entonces elegir una base para un experimento pequeño. No transferir audios ni iniciar entrenamiento antes de aprobar los datos.
+
+
+## 8. Verificación adicional: coste real de adaptación y despliegue Android
+
+### StyleTTS2: referencia cuantitativa de fine-tuning
+
+El README oficial de StyleTTS2 describe su receta de fine-tuning con un ejemplo de LJSpeech de aproximadamente **1 hora de audio**, unas 1.000 muestras y 50 epochs; el ejemplo tardó unas 4 horas usando cuatro NVIDIA A100. Esto no es un requisito universal ni una garantía de calidad, pero sí evidencia que la receta convencional publicada está muy lejos de nuestros aproximadamente 63 segundos TRAIN (unas 57 veces menos audio).
+
+El modelo español de BSC-LT confirma que existe una línea de fine-tuning desde yl4579/StyleTTS2-LibriTTS y que ese experimento se ejecutó durante 32 epochs. La ficha identifica la base y la configuración, pero aún hay que verificar los artefactos exactos descargables, su licencia individual y si el checkpoint final incluye un mecanismo de identidad fijo que se pueda reutilizar sin referencia externa.
+
+**Implicación:** StyleTTS2 sigue siendo la opción mejor documentada para español, pero no queda validado como adaptación viable con nuestro dataset tan pequeño. No iniciar el fine-tuning estándar sin un experimento de viabilidad y sin aprobación de los audios.
+
+Fuentes:
+- https://github.com/yl4579/StyleTTS2#finetuning
+- https://huggingface.co/BSC-LT/styletts2-spanish-multispeaker
+- https://huggingface.co/yl4579/StyleTTS2-LibriTTS/blob/main/Models/LibriTTS/config.yml
+
+### Kokoro: pipeline de adaptación y runtime móvil
+
+La guía comunitaria de Kokoro documenta un flujo reproducible basado en StyleTTS2: conversión de pesos, adaptación single-speaker en dos etapas y extracción de un checkpoint .pth más un voicepack .pt. El ejemplo publicado es alemán y no demuestra adaptación de español latinoamericano ni éxito con un minuto de voz. Tampoco demuestra que ese voicepack personalizado se pueda cargar directamente en los runtimes Android/ONNX existentes.
+
+Sí existe evidencia independiente de ejecución local de Kokoro en Android mediante sherpa-onnx. Una implementación documenta un paquete TTS de aproximadamente 333.7 MiB descargado y 382.6 MiB instalado. Otra medición en Galaxy S23 Ultra informa unos 604 MB de memoria pico y RTF 1.81 para el grafo completo en CPU, o 527 MB y RTF 0.75–0.88 en una variante de turnos cortos. Son referencias de implementaciones concretas, no mediciones de Lynox-spech ni del dispositivo objetivo.
+
+**Implicación:** Kokoro demuestra una ruta razonable para estudiar inferencia local Android, pero la adaptación de identidad y la conversión del artefacto personalizado siguen sin resolverse. No confundir “Kokoro funciona en Android” con “nuestro voicepack adaptado funcionará en Android”.
+
+Fuentes:
+- https://github.com/manhcuong17072002/kokoro-finetune/blob/main/docs/TRAINING_GUIDE.md
+- https://github.com/soniqo/speech-android
+- https://github.com/chrissotraidis/openmobiletts/blob/main/android/README.md
+
+## 9. Conclusión técnica actualizada
+
+La investigación separa dos preguntas que no deben mezclarse:
+
+1. **¿Podemos aprender una identidad vocal estable con los diez WAV?** Todavía no demostrado; 63 segundos TRAIN son un límite severo y ninguna receta revisada acredita resultados robustos con tan poco audio.
+2. **¿Podemos ejecutar un TTS preentrenado localmente en Android?** Sí hay demostraciones públicas para Kokoro, pero falta probar que el modelo personalizado resultante pueda exportarse y ejecutarse con el mismo runtime.
+
+Por tanto, no se selecciona todavía StyleTTS2 ni Kokoro como arquitectura final. La siguiente decisión debe basarse en una prueba técnica mínima que demuestre adaptación fija de identidad, síntesis sin WAV de referencia, y ruta de exportación compatible con Android.
