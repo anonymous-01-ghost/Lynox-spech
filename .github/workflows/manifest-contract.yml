@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "data/manifests/**"
+      - "experiments/**"
       - "tests/**"
       - "tools/**"
       - ".github/workflows/manifest-contract.yml"
