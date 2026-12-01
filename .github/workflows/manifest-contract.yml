@@ -1,0 +1,32 @@
+name: Dataset manifest contract
+
+on:
+  push:
+    paths:
+      - "data/manifests/**"
+      - "tests/test_manifest_contract.py"
+      - ".github/workflows/manifest-contract.yml"
+  pull_request:
+    paths:
+      - "data/manifests/**"
+      - "tests/test_manifest_contract.py"
+      - ".github/workflows/manifest-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate manifest JSON
+        run: python -m json.tool data/manifests/approved_recordings.json > /dev/null
+      - name: Run manifest contract tests
+        run: python -m unittest discover -s tests -v
