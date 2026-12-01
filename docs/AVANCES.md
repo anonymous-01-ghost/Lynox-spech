@@ -254,3 +254,22 @@ python tools/prepare_melotts_metadata.py "RUTA/LYKENOX-Voice-Engine/datasets/lyk
 ```
 
 El script exige que los diez hashes y metadatos coincidan exactamente; si uno cambia o falta, no escribe las listas. La salida es solo metadata de preparación, no un dataset entrenado.
+
+
+## 19. Adaptador persistente de embedding MeloTTS (2026-12-01)
+
+Se implementó `tools/melotts_embedding_adapter.py` como componente de entrenamiento acotado, todavía sin ejecutar entrenamiento.
+
+La inspección del código oficial de `SynthesizerTrn` confirmó que el embedding está en `emb_g.weight`; se corrigió el contrato experimental para señalar exactamente `emb_g.weight[1]`.
+
+El módulo ahora:
+- inicializa la fila de destino copiando la fila española base;
+- congela todos los parámetros del modelo;
+- deja habilitada la matriz `emb_g.weight`, pero aplica una máscara de gradiente que permite cambios solo en la fila destino;
+- construye un optimizador Adam sin weight decay para evitar que regularización altere otras filas;
+- exporta únicamente el vector de identidad y metadatos de compatibilidad, no duplica el checkpoint base;
+- valida hashes y revisión del modelo al cargar el adaptador.
+
+Se añadieron pruebas con un modelo sintético para comprobar que las demás filas y capas permanecen intactas, y que un adaptador no se carga sobre una base con hashes/revisión diferentes. Las pruebas requieren PyTorch; en CI sin PyTorch quedan omitidas explícitamente.
+
+**Importante:** esto resuelve el aislamiento del parámetro, no el objetivo de entrenamiento. Aún falta implementar y validar el bucle de optimización VITS/MeloTTS con pérdidas acústicas/adversariales apropiadas y evaluación en VAL. No se debe entrenar el embedding usando una pérdida inventada ni una comparación directa de WAV que ignore el alineamiento. La ejecución permanece bloqueada por las autorizaciones y revisiones del dataset.
