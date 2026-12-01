@@ -213,3 +213,23 @@ Ejecución local desde la raíz del repositorio, apuntando a la carpeta original
 python tools/analyze_audio_quality.py "RUTA/LYKENOX-Voice-Engine/datasets/lykenox/identity_voice/recording_v2/nuevos_audios" --output reports/audio_quality_screening.json
 python -m unittest discover -s tests -v
 ```
+
+
+## 17. Experimento de adaptación definido y bloqueado por gates (2026-12-01)
+
+Se añadió `experiments/melotts_es_speaker_embedding_poc.json`. Define una prueba acotada con MeloTTS-Spanish: inicializar desde un checkpoint español preentrenado, copiar el embedding del hablante base a una fila de destino y adaptar solo ese vector; el resto de los pesos permanece congelado. La inferencia final deberá cargar ese parámetro persistente y no recibir audio de referencia.
+
+Se añadió `tools/validate_experiment_contract.py` y `tests/test_experiment_contract.py`:
+- verifica que las seis grabaciones TRAIN y las cuatro VAL coincidan exactamente con el manifiesto;
+- impide fuga de VAL hacia entrenamiento;
+- rechaza el contrato si la inferencia requiere WAV de referencia;
+- diferencia validación estructural del diseño y autorización real de entrenamiento;
+- el modo `--for-training` falla mientras sigan pendientes la autorización, la escucha humana, la auditoría audio-texto y los hashes inmutables del modelo base.
+
+La configuración está deliberadamente en `design_only`: no se ha descargado el checkpoint, no se ha creado ningún peso, y no se ha iniciado entrenamiento.
+
+### Hallazgo técnico importante
+
+La configuración oficial de MeloTTS-Spanish declara 44.1 kHz, `disable_bert=true`, encoder condicionado por hablante y mapa `ES:0` dentro de una capacidad configurada de 256 IDs. La API oficial documenta inferencia CPU. Sin embargo, el trainer oficial no ofrece directamente la receta exacta de adaptación de este checkpoint español y su preprocesador divide los datos aleatoriamente por hablante; por eso Lynox-spech necesita un trainer propio para respetar 6/4 y mantener todos los cachés fuera de los WAV originales.
+
+La investigación documental y la decisión provisional se actualizaron en `docs/MODEL_RESEARCH.md` y `docs/MODEL_SELECTION.md`.
