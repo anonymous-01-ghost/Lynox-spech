@@ -158,3 +158,12 @@ También se incorporaron:
 **No se ha ejecutado la validación contra los WAV locales ni los tests en un checkout local**, porque esta integración de GitHub no permite ejecutar el proyecto ni decodificar directamente los binarios del repositorio remoto. Los scripts quedan preparados para ejecutarse desde el equipo local.
 
 **Estado técnico:** manifiesto y pruebas incorporados; integridad binaria pendiente de ejecutar localmente; escucha humana pendiente; autorización de entrenamiento sigue desactivada.
+
+
+## 13. Conflicto de transcripciones documentado (2026-12-01)
+
+Al cotejar la fuente vigente `nuevos_audios/transcripciones_confirmadas.json` con el `manifest.csv` del lote de recaptura, se detectaron variantes textuales en rec_01, rec_05, rec_06, rec_07, rec_08 y rec_10.
+
+Se fijó como fuente de texto para Lynox-spech el JSON confirmado por el propietario, porque el archivo original `revision_frases_y_orden.md` lo identifica expresamente como referencia vigente. El manifiesto conserva esos textos literalmente. No se aplicaron correcciones automáticas ni se mezclaron versiones.
+
+Se creó `docs/TRANSCRIPT_RECONCILIATION.md` con las diferencias y el procedimiento de resolución. La revisión auditiva de las diez grabaciones sigue pendiente; por tanto, el texto está confirmado por el propietario, pero aún no se ha cotejado auditivamente en este proyecto.
