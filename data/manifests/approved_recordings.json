@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "dataset_id": "lynox_identity_voice_recording_v2_nuevos_audios",
+  "source_repository": "anonymous-01-ghost/LYKENOX-Voice-Engine",
+  "source_directory": "datasets/lykenox/identity_voice/recording_v2/nuevos_audios",
+  "source_audio_copied": false,
+  "transcript_status": "CONFIRMED_BY_OWNER",
+  "auditory_quality_status": "PENDING_REVIEW",
+  "training_authorized": false,
+  "production_approved": false,
+  "split_policy": "Preserve the source project's documented 6 TRAIN / 4 VAL split; never train on VAL.",
+  "recordings": [
+    {
+      "file": "rec_01.wav",
+      "split": "VAL",
+      "duration_seconds": 5.811,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "1825348e9ce68778f335cffbf0f5046a7a6dca6e99e2ba32964945092913c38e",
+      "transcript": "El que ama la corrección ama a la sabiduría, pero el que odia la represión es ignorante."
+    },
+    {
+      "file": "rec_02.wav",
+      "split": "TRAIN",
+      "duration_seconds": 6.885,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "1aebd2574b5aecb6d20e0683bf4caeaf51403d7c55a67d0386f11e729b9125ad",
+      "transcript": "El corazón del justo piensa para responder, pero la boca de los malvados derrama cosas malas."
+    },
+    {
+      "file": "rec_03.wav",
+      "split": "VAL",
+      "duration_seconds": 5.319,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "5b740b2299aa2b11f506ac7ef4fd4dca99a09908b126858d6f12fe4bc69cb049",
+      "transcript": "El malvado desea la trampa de los malos, pero la raíz de los justos dará fruto."
+    },
+    {
+      "file": "rec_04.wav",
+      "split": "TRAIN",
+      "duration_seconds": 5.709,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "b0b06a6ef82edb6e2d41343fae568d261a6f0c475e432c754910e9e6498efb34",
+      "transcript": "También el que es negligente en su trabajo es hermano del hombre que destruye."
+    },
+    {
+      "file": "rec_05.wav",
+      "split": "TRAIN",
+      "duration_seconds": 6.606,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "cada32d0161c3fac0fe2ee9137784d014ad1e65b6591cd99935097dc14a6fb4c",
+      "transcript": "El bueno alcanzará el favor del señor, pero él condenará al hombre de malos pensamientos."
+    },
+    {
+      "file": "rec_06.wav",
+      "split": "TRAIN",
+      "duration_seconds": 6.629,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "92c57899a0b1121c83d968d2bacfeb384e1fb38c56d819a96ddf97f27e230307",
+      "transcript": "El camino del necio parece derecho antes sus propios ojos, pero el que escucha el consejo es sabio."
+    },
+    {
+      "file": "rec_07.wav",
+      "split": "TRAIN",
+      "duration_seconds": 15.83,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "9ee54bb3f7163a70fcc2e9eaf2af01923e8420f1330691ab44b6c889e64b3a9e",
+      "transcript": "Ahora cambie el ritmo, tengo una idea, tomo una decisión y avance, habló con energía, marco las palabras importantes y mantengo una respiración firme, no necesito correr, necesito comunicar."
+    },
+    {
+      "file": "rec_08.wav",
+      "split": "TRAIN",
+      "duration_seconds": 21.084,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "c09e18db30f1c387a17f54b85d811fd774385ca9eb6b70f6982ebd4305a8f68c",
+      "transcript": "La voz no empieza en la garganta, empieza antes, en la respiración, en la intención y en ese instante en breve, en el que decimos hablar. Esta mañana la ciudad parecía despertar con la lentitud de la ventana que reflejaba una luz suave. Los árboles se movían apenas con el viento y a los lejos alguien observaba."
+    },
+    {
+      "file": "rec_09.wav",
+      "split": "VAL",
+      "duration_seconds": 2.271,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "dfecdf03d08e443199f38f2c271a87042796327bbedb7767fb458d03fd6cf241",
+      "transcript": "¿Se entiende algo lo que digo?"
+    },
+    {
+      "file": "rec_10.wav",
+      "split": "VAL",
+      "duration_seconds": 20.621,
+      "sample_rate_hz": 48000,
+      "channels": 1,
+      "sample_format": "PCM_24",
+      "sha256": "8934aca8490483585018d360bf64ff2de3696c891100607e43c75283c1efb3fd",
+      "transcript": "las 7 y 28 de la mañana, la reunión será el martes 14 de octubre a las 9 y media, ahora una frase más larga, aunque el camino parecía sensible al principio, después de varios minutos descubrimos que había muchas opciones posibles, así que decidimos observar con atención,"
+    }
+  ],
+  "totals": {
+    "recording_count": 10,
+    "train_count": 6,
+    "validation_count": 4,
+    "train_duration_seconds": 62.743,
+    "validation_duration_seconds": 34.022,
+    "total_duration_seconds": 96.765
+  },
+  "restrictions": [
+    "Do not add, remove, replace, rename, normalize, or edit any of the ten source WAV files.",
+    "The manifest is metadata only; source audio remains in the original repository.",
+    "Owner-confirmed transcripts must remain verbatim; corrections require explicit owner review.",
+    "A successful hash/format check does not constitute auditory approval or training authorization.",
+    "Do not use validation recordings to update model weights."
+  ]
+}
