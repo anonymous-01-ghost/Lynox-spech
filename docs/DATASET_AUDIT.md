@@ -68,7 +68,7 @@ La estrategia de investigación debe priorizar una adaptación acotada de parám
 
 ## 6. Decisión de auditoría
 
-<badge>APTO PARA INVESTIGACIÓN DE MODELOS, NO APROBADO PARA ENTRENAMIENTO</badge>
+**Resultado: APTO PARA INVESTIGACIÓN DE MODELOS; NO APROBADO PARA ENTRENAMIENTO.**
 
 Se puede continuar la evaluación documental de modelos TTS y métodos de adaptación. Antes de entrenar, hace falta completar revisión auditiva, verificar hashes reales de los archivos, fijar transcripciones canónicas y determinar las identidades vocales.
 
