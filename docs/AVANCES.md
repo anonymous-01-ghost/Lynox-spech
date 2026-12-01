@@ -191,3 +191,25 @@ Se añadió el `README.md` raíz con objetivo, estado real, reglas del dataset y
 Se consultó el historial de GitHub Actions: el workflow **Dataset manifest contract**, ejecución #1 (commit `1199682`), terminó con conclusión **success**. Los pasos `Validate manifest JSON` y `Run manifest contract tests` aparecen completados correctamente.
 
 Esta evidencia confirma el contrato del manifiesto y sus pruebas automatizadas en CI. **No** valida los bytes de los diez WAV, no equivale a una revisión auditiva y no autoriza entrenamiento.
+
+
+## 16. Diagnóstico acústico PCM24 (2026-12-01)
+
+Se implementó `tools/analyze_audio_quality.py`, un analizador local y de solo lectura para los diez WAV canónicos. Calcula por archivo:
+
+- duración, frecuencia de muestreo, canales y formato;
+- pico y RMS en dBFS;
+- muestras cercanas a clipping;
+- offset DC;
+- proporción de bloques de 20 ms por debajo de -60 dBFS.
+
+Se añadió `tests/test_audio_quality.py` para comprobar la decodificación PCM24 little-endian y el umbral de clipping. El workflow de CI ahora se activa cuando cambian `tools/**` o `tests/**`, no solo cuando cambia el manifiesto.
+
+**Límite:** este análisis aún no se ha ejecutado contra los WAV originales, porque no se han descargado ni copiado a Lynox-spech. Las métricas no sustituyen la escucha humana, no recortan ni normalizan audio y no abren la autorización de entrenamiento.
+
+Ejecución local desde la raíz del repositorio, apuntando a la carpeta original:
+
+```bash
+python tools/analyze_audio_quality.py "RUTA/LYKENOX-Voice-Engine/datasets/lykenox/identity_voice/recording_v2/nuevos_audios" --output reports/audio_quality_screening.json
+python -m unittest discover -s tests -v
+```
