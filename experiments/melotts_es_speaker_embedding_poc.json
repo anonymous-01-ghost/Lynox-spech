@@ -24,7 +24,7 @@
     "target_speaker_id": 1,
     "initialize_from_speaker_id": 0,
     "trainable_scope": [
-      "speaker_embedding.weight[1]"
+      "emb_g.weight[1]"
     ],
     "frozen_scope": [
       "text_frontend",
