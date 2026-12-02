@@ -340,3 +340,18 @@ Se verificó que:
 El diseño define pérdidas acústicas/adversariales, preparación aislada de features, prueba de gradientes de un solo paso, protocolo de entrenamiento, criterios de evaluación y barreras de autorización. Se deja explícito que no se debe inventar una pérdida de identidad ni ejecutar el trainer oficial sin adaptarlo.
 
 **Resultado de esta fase:** el camino técnico queda especificado con mayor precisión, pero el bucle ejecutable sigue pendiente. No se descargó el checkpoint, no se procesaron los WAV, no se entrenó y no existe todavía un adaptador Lynox final.
+
+## 24. Guardas verificables para el paso de adaptación (2026-12-01)
+
+Se añadieron `tools/embedding_step_guard.py` y `tests/test_embedding_step_guard.py` para reforzar la futura prueba real de forward/backward.
+
+Las guardas permiten comprobar alrededor de un paso de optimizador que:
+- la fila de embedding objetivo recibió gradiente finito y no nulo;
+- las demás filas de `emb_g.weight` no recibieron gradiente;
+- ningún otro parámetro recibió gradiente no nulo;
+- después del paso, solo cambió la fila de embedding objetivo;
+- cualquier cambio accidental en pesos congelados provoca un error.
+
+Se incorporó la suite al job de CI que instala PyTorch CPU. Estas pruebas usan un modelo sintético pequeño: verifican la lógica de seguridad de las guardas, **no** demuestran todavía que el forward completo de MeloTTS propague un gradiente útil ni entrenan la voz.
+
+**Siguiente integración:** envolver el forward real de `SynthesizerTrn` y sus pérdidas acústicas oficiales con estas guardas, después de tener los artefactos locales verificados y completar los gates humanos. No se ha iniciado entrenamiento.
