@@ -30,6 +30,63 @@ class ExperimentContractTest(unittest.TestCase):
         self.assertEqual(report["training_readiness"], "BLOCKED")
         self.assertTrue(report["training_blockers"])
 
+
+    def test_training_requires_a_real_approved_review_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report_path = Path(temp) / "audio_review_report.json"
+            report_path.write_text(json.dumps({
+                "dataset_id": "lynox_identity_voice_recording_v2_nuevos_audios",
+                "review_status": "PENDING",
+                "expected_recordings": 10,
+                "approved_recordings": 0,
+                "pending_recordings": [f"rec_{i:02d}.wav" for i in range(1, 11)],
+                "rejected_recordings": [],
+                "source_audio_modified": False,
+                "source_audio_uploaded": False,
+                "training_authorized": False,
+            }), encoding="utf-8")
+            report, code = MODULE.evaluate(self.config_path, True, report_path)
+            self.assertEqual(code, 2)
+            self.assertEqual(report["human_audio_review_status"], "PENDING")
+            self.assertTrue(any("not APPROVED" in item for item in report["training_blockers"]))
+
+    def test_approved_review_report_does_not_grant_training_authorization(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report_path = Path(temp) / "audio_review_report.json"
+            report_path.write_text(json.dumps({
+                "dataset_id": "lynox_identity_voice_recording_v2_nuevos_audios",
+                "review_status": "APPROVED",
+                "expected_recordings": 10,
+                "approved_recordings": 10,
+                "pending_recordings": [],
+                "rejected_recordings": [],
+                "source_audio_modified": False,
+                "source_audio_uploaded": False,
+                "training_authorized": False,
+            }), encoding="utf-8")
+            report, code = MODULE.evaluate(self.config_path, True, report_path)
+            self.assertEqual(code, 2)
+            self.assertEqual(report["human_audio_review_status"], "APPROVED")
+            self.assertTrue(any("Training authorization is not granted" in item for item in report["training_blockers"]))
+
+    def test_review_report_for_different_dataset_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            report_path = Path(temp) / "audio_review_report.json"
+            report_path.write_text(json.dumps({
+                "dataset_id": "another_dataset",
+                "review_status": "APPROVED",
+                "expected_recordings": 10,
+                "approved_recordings": 10,
+                "pending_recordings": [],
+                "rejected_recordings": [],
+                "source_audio_modified": False,
+                "source_audio_uploaded": False,
+                "training_authorized": False,
+            }), encoding="utf-8")
+            report, code = MODULE.evaluate(self.config_path, True, report_path)
+            self.assertEqual(code, 2)
+            self.assertTrue(any("different dataset" in item for item in report["training_blockers"]))
+
     def test_validation_split_is_not_leaked_into_training(self):
         config = json.loads(self.config_path.read_text(encoding="utf-8"))
         config["train_files"].append("rec_01.wav")
