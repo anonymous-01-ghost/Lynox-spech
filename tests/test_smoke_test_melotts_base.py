@@ -75,5 +75,45 @@ class BaseSmokeTestTests(unittest.TestCase):
             self.assertAlmostEqual(info["duration_seconds"], 0.1)
 
 
+    def test_runs_base_inference_with_mock_runtime_and_writes_report(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkpoint, config_path, experiment = self._write_valid_artifacts(root)
+            experiment_path = root / "experiment.json"
+            experiment_path.write_text(json.dumps(experiment), encoding="utf-8")
+
+            class MockTTS:
+                def __init__(self, **kwargs):
+                    self.kwargs = kwargs
+                    self.hps = SimpleNamespace(
+                        data=SimpleNamespace(spk2id={"ES": 0})
+                    )
+
+                def tts_to_file(self, text, speaker_id, output_path, **kwargs):
+                    self.last_text = text
+                    self.last_speaker_id = speaker_id
+                    with wave.open(output_path, "wb") as output:
+                        output.setnchannels(1)
+                        output.setsampwidth(2)
+                        output.setframerate(44100)
+                        output.writeframes(b"\\x00\\x00" * 4410)
+
+            output_dir = root / "smoke"
+            report = MODULE.run_smoke_test(
+                checkpoint,
+                config_path,
+                output_dir,
+                experiment_path=experiment_path,
+                model_factory=MockTTS,
+            )
+            self.assertEqual(report["status"], "BASE_MODEL_INFERENCE_OK")
+            self.assertFalse(report["training_performed"])
+            self.assertFalse(report["reference_audio_used"])
+            self.assertTrue((output_dir / "base_es_smoke_test.wav").is_file())
+            self.assertTrue((output_dir / "base_smoke_test_report.json").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()
