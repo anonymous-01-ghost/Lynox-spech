@@ -355,3 +355,18 @@ Las guardas permiten comprobar alrededor de un paso de optimizador que:
 Se incorporó la suite al job de CI que instala PyTorch CPU. Estas pruebas usan un modelo sintético pequeño: verifican la lógica de seguridad de las guardas, **no** demuestran todavía que el forward completo de MeloTTS propague un gradiente útil ni entrenan la voz.
 
 **Siguiente integración:** envolver el forward real de `SynthesizerTrn` y sus pérdidas acústicas oficiales con estas guardas, después de tener los artefactos locales verificados y completar los gates humanos. No se ha iniciado entrenamiento.
+
+## 25. Corrección de diagnóstico de guardas (2026-12-01)
+
+La ejecución CI #28 reveló dos fallos en las pruebas de las guardas del paso de embedding. La investigación de logs mostró que la validación notificaba primero la ausencia de cambio en la fila objetivo, ocultando el error principal que la prueba había introducido deliberadamente: gradiente en una fila ajena o modificación de un peso congelado.
+
+Se corrigió `tools/embedding_step_guard.py` para:
+- comprobar primero gradientes en filas no objetivo;
+- reportar cambios en filas ajenas o parámetros congelados antes de comprobar que la fila objetivo cambió;
+- validar también la forma y el rango de la matriz de embedding antes de comparar filas.
+
+El cambio no relaja ninguna regla: mantiene la exigencia de gradiente finito y no nulo en la fila destino, gradiente cero en las demás filas, y modificación exclusiva de la fila destino después del optimizador.
+
+**CI:** la ejecución #28 continúa registrada como fallida porque corresponde al código anterior. Debe confirmarse una nueva ejecución posterior al commit `f677fe4` antes de marcar esta corrección como validada. La ejecución #27 sí había terminado correctamente, pero no incluía la versión más reciente de las guardas.
+
+No se descargó el checkpoint, no se procesaron grabaciones, no se ejecutó el forward real de MeloTTS y no se inició entrenamiento.
