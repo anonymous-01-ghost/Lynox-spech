@@ -370,3 +370,27 @@ El cambio no relaja ninguna regla: mantiene la exigencia de gradiente finito y n
 **CI:** la ejecución #28 continúa registrada como fallida porque corresponde al código anterior. Debe confirmarse una nueva ejecución posterior al commit `f677fe4` antes de marcar esta corrección como validada. La ejecución #27 sí había terminado correctamente, pero no incluía la versión más reciente de las guardas.
 
 No se descargó el checkpoint, no se procesaron grabaciones, no se ejecutó el forward real de MeloTTS y no se inició entrenamiento.
+
+## 26. Descargador verificado del modelo base (2026-12-01)
+
+Se añadió `tools/download_melotts_base.py` para preparar localmente los artefactos oficiales de MeloTTS-Spanish sin depender de un servidor propio.
+
+El script:
+- descarga `checkpoint.pth` y `config.json` desde la revisión inmutable registrada en el experimento;
+- transmite el checkpoint por bloques a un archivo temporal y lo publica de forma atómica;
+- comprueba exactamente los 207,860,748 bytes y el SHA-256 fijado del checkpoint;
+- valida los parámetros críticos del config español (44.1 kHz, 256 filas de hablante, ES:0, BERT desactivado y condición de hablante);
+- calcula y registra el SHA-256 observado del config, todavía pendiente de fijar manualmente en el contrato del experimento;
+- guarda el informe en el workspace y no accede al repositorio de audios.
+
+Uso:
+
+```bash
+python tools/download_melotts_base.py
+```
+
+Destino predeterminado: `workspace/base/melotts_es/`. Se puede cambiar con `--output-dir`. La herramienta no instala dependencias, no carga el checkpoint, no construye el modelo y no inicia entrenamiento.
+
+Se añadieron cinco pruebas para validar la descarga temporal/atómica, el rechazo de SHA incorrecto, el rechazo de tamaño incorrecto y la validación del config. La CI de estos cambios está en curso; no se declara aprobada hasta ver el resultado final.
+
+**Siguiente paso técnico:** cuando el archivo descargado exista en el equipo local, ejecutar el preflight con PyTorch para inspeccionar `emb_g.weight` y fijar de forma revisada el SHA-256 del config. La descarga no elimina los bloqueos humanos: siguen pendientes la escucha de los diez WAV, la revisión audio-texto y la autorización expresa para entrenar.
