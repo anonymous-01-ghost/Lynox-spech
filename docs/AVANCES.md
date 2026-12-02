@@ -476,3 +476,19 @@ Cambio enviado a `main` en el commit `3f3ebf8cc90dc1948feff1599b6e6639a12b4c96`.
 **Verificación CI:** ejecución #41 (`46868615881`) iniciada para este commit. Al redactar esta actualización todavía figura en cola; no se declara aprobada hasta consultar su resultado.
 
 Este cambio corrige el diagnóstico y la prueba automatizada; no demuestra aún que MeloTTS se haya instalado ni que el checkpoint español haya sido cargado o sintetizado localmente.
+
+
+## 32. CI completa aprobada tras la corrección del preflight (2026-12-02)
+
+La ejecución **#42** (`46868706935`), sobre el commit `ddb75c9`, terminó con conclusión **success**.
+
+- `manifest-contract`: success. Pasaron las pruebas del manifiesto, el contrato experimental y las tres pruebas del preflight del runtime.
+- `embedding-adapter-tests`: success. Se instaló PyTorch CPU y pasaron las pruebas reales de aislamiento del embedding y guardas de gradiente/actualización.
+
+La corrección finalizó con dos cambios:
+- `tools/verify_melotts_runtime.py` ahora informa `INCOMPATIBLE` cuando la firma de la API no cumple el contrato y mantiene `FAIL` para dependencias/API no disponibles.
+- `tests/test_verify_melotts_runtime.py` compara el diagnóstico sin distinguir mayúsculas y minúsculas.
+
+**Alcance de esta aprobación:** CI valida el código, los contratos y las pruebas sintéticas del adaptador. No descarga ni carga el checkpoint MeloTTS real, no lee los diez WAV, no produce una voz Lynox y no autoriza entrenamiento.
+
+Ejecución: https://github.com/anonymous-01-ghost/Lynox-spech/actions/runs/46868706935
