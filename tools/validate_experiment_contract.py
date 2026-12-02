@@ -27,7 +27,11 @@ def load_json(path: Path) -> dict:
     return value
 
 
-def evaluate(config_path: Path, for_training: bool) -> tuple[dict, int]:
+def evaluate(
+    config_path: Path,
+    for_training: bool,
+    review_report_path: Path | None = None,
+) -> tuple[dict, int]:
     config = load_json(config_path)
     manifest_path = (ROOT / config["dataset_manifest"]).resolve()
     manifest = load_json(manifest_path)
@@ -83,6 +87,35 @@ def evaluate(config_path: Path, for_training: bool) -> tuple[dict, int]:
         blockers.append("Human auditory review of all ten recordings is not APPROVED.")
     if config.get("transcript_review_status") != "APPROVED":
         blockers.append("Audio-to-transcript review is not APPROVED.")
+
+    review_report: dict = {}
+    if for_training:
+        if review_report_path is None:
+            blockers.append("A validated human audio-review report path was not supplied.")
+        else:
+            try:
+                review_report = load_json(review_report_path)
+            except ValueError as exc:
+                blockers.append(f"Human audio-review report is unavailable or invalid: {exc}")
+            else:
+                if review_report.get("dataset_id") != manifest.get("dataset_id"):
+                    blockers.append("Human audio-review report belongs to a different dataset.")
+                if review_report.get("review_status") != "APPROVED":
+                    blockers.append("Human audio-review report is not APPROVED.")
+                if review_report.get("expected_recordings") != len(rows):
+                    blockers.append("Human audio-review report does not cover the exact manifest recording count.")
+                if review_report.get("approved_recordings") != len(rows):
+                    blockers.append("Human audio-review report does not approve all manifest recordings.")
+                if review_report.get("pending_recordings") != []:
+                    blockers.append("Human audio-review report still contains pending recordings.")
+                if review_report.get("rejected_recordings") != []:
+                    blockers.append("Human audio-review report contains rejected recordings.")
+                if review_report.get("source_audio_modified") is not False:
+                    blockers.append("Human audio-review report does not confirm source audio was left unchanged.")
+                if review_report.get("source_audio_uploaded") is not False:
+                    blockers.append("Human audio-review report does not confirm source audio was not uploaded.")
+                if review_report.get("training_authorized") is not False:
+                    blockers.append("Human review report must not be used as a training authorization.")
     base = config.get("base_model", {})
     if not isinstance(base.get("checkpoint_sha256"), str) or not HEX64.fullmatch(base["checkpoint_sha256"]):
         blockers.append("The exact pretrained checkpoint is not pinned by SHA-256.")
@@ -102,6 +135,8 @@ def evaluate(config_path: Path, for_training: bool) -> tuple[dict, int]:
         "reference_audio_required_at_inference": adaptation.get("reference_audio_required_at_inference"),
         "errors": errors,
         "training_blockers": blockers,
+        "human_audio_review_status": review_report.get("review_status", "NOT_CHECKED"),
+        "human_audio_review_approved_recordings": review_report.get("approved_recordings", 0),
         "read_only": True,
         "training_started": False,
     }
@@ -124,9 +159,19 @@ def main() -> int:
         action="store_true",
         help="Require every authorization, review and immutable artifact pin to be complete.",
     )
+    parser.add_argument(
+        "--audio-review-report",
+        type=Path,
+        default=ROOT / "workspace" / "audio_review_report.json",
+        help="Validated report produced by audio_review_sheet.py (required in --for-training mode).",
+    )
     args = parser.parse_args()
     try:
-        report, code = evaluate(args.config, args.for_training)
+        report, code = evaluate(
+            args.config,
+            args.for_training,
+            args.audio_review_report if args.for_training else None,
+        )
     except (KeyError, ValueError) as exc:
         print(json.dumps({"design_contract": "FAIL", "error": str(exc)}, ensure_ascii=False, indent=2))
         return 1
