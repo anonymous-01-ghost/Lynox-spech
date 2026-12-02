@@ -418,3 +418,13 @@ Se añadió una prueba automatizada que usa un runtime simulado y verifica gener
 También se creó `docs/LOCAL_RUNTIME_BASELINE.md` con una revisión del código MeloTTS fijada a `209145371cff8fc3bd60d7be902ea69cbdb7965a`, comandos reproducibles y restricciones de instalación. La documentación oficial consultada recomienda Docker para Windows/macOS y describe Ubuntu 20.04/Python 3.9 como entorno desarrollado y probado. No se declara compatibilidad nativa Windows ni WSL2.
 
 **Importante:** esta prueba mide únicamente la voz española preentrenada del modelo base; no es el resultado de identidad Lynox. El siguiente paso depende de ejecutar la prueba local y revisar el RTF/resultado de audio. La escucha y autorización de las diez grabaciones continúan pendientes; el entrenamiento permanece bloqueado.
+
+## 28. Protección de artefactos locales (2026-12-01)
+
+Se añadió `.gitignore` para mantener fuera del repositorio:
+- entornos Python y cachés;
+- `workspace/`, `reports/`, pesos/checkpoints y archivos de entrenamiento;
+- WAV, FLAC, MP3 y otros audios, incluidos los generados durante pruebas;
+- descargas incompletas y temporales.
+
+Esto evita que el checkpoint de aproximadamente 208 MB, audios de la voz y resultados de síntesis se suban por accidente a GitHub. Los únicos archivos de datos versionados siguen siendo manifiestos y metadata explícita del experimento, no los WAV privados.
