@@ -51,3 +51,14 @@ El comando devuelve código 0 únicamente con los diez registros aprobados; cód
 - No demuestra calidad de síntesis ni compatibilidad del checkpoint MeloTTS.
 
 El informe sirve como evidencia de revisión humana. La autorización de entrenamiento y el preflight de los artefactos del modelo siguen siendo barreras independientes.
+
+## 5. Comprobar la barrera de entrenamiento
+
+El contrato del experimento consume el informe JSON de revisión. La comprobación debe seguir bloqueada mientras falte autorización expresa, hashes fijados del modelo u otra condición:
+
+~~~bash
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json
+~~~
+
+Un informe APPROVED confirma únicamente que se completó la revisión humana de los diez registros. **No concede autorización de entrenamiento**. El contrato comprueba por separado la autorización del manifiesto y del experimento, el estado de revisión, los hashes inmutables del checkpoint y config, y la correspondencia del informe con el dataset.
+
