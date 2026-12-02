@@ -94,6 +94,17 @@ python tools/validate_experiment_contract.py
 python -m unittest discover -s tests -v
 ```
 
+### Revisión auditiva y de transcripciones
+
+La hoja de revisión se crea localmente y conserva los diez registros del manifiesto. Escucha los WAV directamente desde el repositorio original; el script no los abre, copia ni modifica. Instrucciones: [flujo de revisión humana](docs/AUDIO_REVIEW_WORKFLOW.md).
+
+~~~bash
+python tools/audio_review_sheet.py --create-template workspace/audio_review.csv
+python tools/audio_review_sheet.py --validate workspace/audio_review.csv --output workspace/audio_review_report.json
+~~~
+
+El informe no concede autorización de entrenamiento. La autorización expresa y el preflight del modelo siguen siendo controles independientes.
+
 Para preparar listas de metadata de MeloTTS, preservando el split original y verificando hashes:
 
 ```bash
