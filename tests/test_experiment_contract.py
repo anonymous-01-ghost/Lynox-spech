@@ -1,6 +1,7 @@
 """Tests for the fail-closed model-adaptation experiment contract."""
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
