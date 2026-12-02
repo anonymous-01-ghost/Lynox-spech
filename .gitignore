@@ -1,0 +1,38 @@
+# Python environments and caches
+.venv/
+.venv*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local model downloads, training workspaces, generated reports and logs
+workspace/
+reports/
+runs/
+logs/
+tensorboard/
+lightning_logs/
+
+# Model weights and audio must remain local (never commit recordings/artifacts)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.wav
+*.flac
+*.mp3
+*.ogg
+
+# Incomplete downloads and temporary files
+*.part
+*.tmp
+
+# IDE / operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
