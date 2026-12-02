@@ -492,3 +492,34 @@ La corrección finalizó con dos cambios:
 **Alcance de esta aprobación:** CI valida el código, los contratos y las pruebas sintéticas del adaptador. No descarga ni carga el checkpoint MeloTTS real, no lee los diez WAV, no produce una voz Lynox y no autoriza entrenamiento.
 
 Ejecución: https://github.com/anonymous-01-ghost/Lynox-spech/actions/runs/46868706935
+
+
+## 33. Hoja local para revisión humana del dataset (2026-12-02)
+
+Se añadió `tools/audio_review_sheet.py` y cinco pruebas en `tests/test_audio_review_sheet.py`.
+
+La herramienta:
+- genera una hoja CSV con los diez nombres, el split 6/4, SHA-256, duración y transcripción canónica;
+- deja todos los estados inicialmente como PENDING;
+- permite registrar calidad auditiva, coincidencia audio-texto y confirmación de revisión del propietario;
+- valida que las columnas de metadatos, en especial la transcripción, permanezcan idénticas al manifiesto;
+- produce un informe JSON sin conceder autorización de entrenamiento.
+
+La revisión se realiza abriendo los WAV desde la carpeta del repositorio original. El script no abre, reproduce, copia, modifica ni sube ningún WAV. La hoja y el informe se guardan en `workspace/`, excluido de Git.
+
+Comandos:
+
+```bash
+python tools/audio_review_sheet.py --create-template workspace/audio_review.csv
+python tools/audio_review_sheet.py --validate workspace/audio_review.csv --output workspace/audio_review_report.json
+```
+
+Se añadió `docs/AUDIO_REVIEW_WORKFLOW.md` y se enlazó el procedimiento desde README.
+
+**CI:** ejecución #43 (`46869220448`, commit `9a11582`) terminó con **success**:
+- `manifest-contract`: success; 44 pruebas correctas, siete omitidas por ejecutarse en el job PyTorch separado.
+- `embedding-adapter-tests`: success; PyTorch CPU instalado y las pruebas del adaptador/guardas pasaron.
+
+**Estado después de esta fase:** ya existe el procedimiento verificable para escuchar y contrastar los diez audios, pero nadie ha rellenado ni aprobado la hoja todavía. La autorización de entrenamiento sigue desactivada y no se ha ejecutado entrenamiento.
+
+Ejecución CI: https://github.com/anonymous-01-ghost/Lynox-spech/actions/runs/46869220448
