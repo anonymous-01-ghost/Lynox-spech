@@ -88,6 +88,54 @@ class ExperimentContractTest(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertTrue(any("different dataset" in item for item in report["training_blockers"]))
 
+
+    def test_training_requires_local_base_model_preflight(self):
+        with tempfile.TemporaryDirectory() as temp:
+            review_path = Path(temp) / "audio_review_report.json"
+            review_path.write_text(json.dumps({
+                "dataset_id": "lynox_identity_voice_recording_v2_nuevos_audios",
+                "review_status": "APPROVED",
+                "expected_recordings": 10,
+                "approved_recordings": 10,
+                "pending_recordings": [],
+                "rejected_recordings": [],
+                "source_audio_modified": False,
+                "source_audio_uploaded": False,
+                "training_authorized": False,
+            }), encoding="utf-8")
+            report, code = MODULE.evaluate(self.config_path, True, review_path)
+            self.assertEqual(code, 2)
+            self.assertEqual(report["base_model_preflight_status"], "NOT_CHECKED")
+            self.assertTrue(any("inspection report path was not supplied" in item for item in report["training_blockers"]))
+
+    def test_mismatched_local_checkpoint_preflight_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            review_path = Path(temp) / "audio_review_report.json"
+            base_path = Path(temp) / "base_preflight.json"
+            review_path.write_text(json.dumps({
+                "dataset_id": "lynox_identity_voice_recording_v2_nuevos_audios",
+                "review_status": "APPROVED",
+                "expected_recordings": 10,
+                "approved_recordings": 10,
+                "pending_recordings": [],
+                "rejected_recordings": [],
+                "source_audio_modified": False,
+                "source_audio_uploaded": False,
+                "training_authorized": False,
+            }), encoding="utf-8")
+            base_path.write_text(json.dumps({
+                "status": "PASS",
+                "revision": "21959a656dc219a1af015f8c9c1b2bdcee9022b5",
+                "checkpoint_sha256": "0" * 64,
+                "config_sha256": "1" * 64,
+                "config_hash_is_pinned": True,
+                "config_hash_matches": True,
+                "config_matches_pinned_checkpoint": True,
+            }), encoding="utf-8")
+            report, code = MODULE.evaluate(self.config_path, True, review_path, base_path)
+            self.assertEqual(code, 2)
+            self.assertTrue(any("checkpoint SHA-256 does not match" in item for item in report["training_blockers"]))
+
     def test_validation_split_is_not_leaked_into_training(self):
         config = json.loads(self.config_path.read_text(encoding="utf-8"))
         config["train_files"].append("rec_01.wav")
