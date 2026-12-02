@@ -114,7 +114,8 @@ python tools/prepare_melotts_metadata.py "RUTA/LYKENOX-Voice-Engine/datasets/lyk
 Para comprobar el contrato del experimento en modo de entrenamiento, el gate consume el informe de revisión humana (por defecto `workspace/audio_review_report.json`):
 
 ```bash
-python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json
+python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output workspace/melotts_base_preflight.json
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json --base-preflight-report workspace/melotts_base_preflight.json
 ```
 
 La revisión APPROVED no concede autorización: el comando debe seguir bloqueado mientras no estén aprobados por separado el permiso expreso, los hashes del checkpoint/config y las demás condiciones. Los argumentos pueden consultarse con `--help`. Las herramientas de auditoría y exportación son de solo lectura sobre los WAV; los metadatos de salida se guardan en el workspace.
