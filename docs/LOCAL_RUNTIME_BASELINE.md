@@ -42,7 +42,7 @@ python tools/download_melotts_base.py
 3. Ejecutar el preflight de pesos/config:
 
 ```bash
-python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output reports/melotts_base_preflight.json
+python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output workspace/melotts_base_preflight.json
 ```
 
 4. Instalar el runtime en un entorno aislado con la revisión indicada arriba. Después, desde la raíz de Lynox-spech, ejecutar la prueba de síntesis base:
