@@ -428,3 +428,15 @@ Se añadió `.gitignore` para mantener fuera del repositorio:
 - descargas incompletas y temporales.
 
 Esto evita que el checkpoint de aproximadamente 208 MB, audios de la voz y resultados de síntesis se suban por accidente a GitHub. Los únicos archivos de datos versionados siguen siendo manifiestos y metadata explícita del experimento, no los WAV privados.
+
+## 29. CI final de la prueba de inferencia base (2026-12-01)
+
+Se corrigieron los datos del runtime simulado que alimentan la prueba de integración y se ejecutó de nuevo la CI.
+
+La ejecución **#36** (`46777806442`, commit `e4632ee`) terminó con resultado **success**:
+- job `manifest-contract`: success;
+- job `embedding-adapter-tests`: success.
+
+La suite general ejecutó la nueva prueba de síntesis simulada, verificó el WAV de salida y el reporte. El job PyTorch volvió a validar el aislamiento del embedding y las guardas de actualización.
+
+La CI no descarga el checkpoint real ni ejecuta MeloTTS: valida el código de preparación, contratos y harness con un runtime de prueba. La ejecución real del modelo base continúa pendiente en el equipo local.
