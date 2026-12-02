@@ -38,6 +38,7 @@ class BaseSmokeTestTests(unittest.TestCase):
                 "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
                 "revision": "a" * 40,
+                "expected_reference_speaker_id": 0,
             }
         }
         return checkpoint, config_path, experiment
