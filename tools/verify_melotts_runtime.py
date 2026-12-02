@@ -12,7 +12,6 @@ import importlib
 import inspect
 import json
 import platform
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -74,9 +73,12 @@ def inspect_runtime(expected_revision: str = DEFAULT_RUNTIME_REVISION) -> dict[s
             "module_path": str(Path(api.__file__).resolve()),
         }
         report["checks"]["tts_api"] = "PASS"
+    except RuntimeError as exc:
+        report["checks"]["tts_api"] = f"INCOMPATIBLE: {exc}"
+        errors.append("The installed MeloTTS API does not match the pinned runtime contract.")
     except Exception as exc:
         report["checks"]["tts_api"] = f"FAIL: {type(exc).__name__}: {exc}"
-        errors.append("The MeloTTS API is unavailable or incompatible.")
+        errors.append("The MeloTTS API is unavailable.")
 
     try:
         import soundfile
