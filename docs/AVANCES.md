@@ -575,3 +575,19 @@ python tools/validate_experiment_contract.py --for-training --audio-review-repor
 **CI:** ejecución #48 (`46894412770`, commit `6e4c771`) terminó en **success**. El job de contrato ejecutó 49 pruebas correctamente (7 omitidas por ejecutarse en el job PyTorch); el job de adaptador con PyTorch CPU también terminó correctamente.
 
 **Estado actual:** el código del gate y sus pruebas están aprobados. La ejecución real del preflight sigue pendiente de descargar el modelo en el equipo local; el hash del config aún no está fijado. La revisión auditiva y la autorización continúan pendientes. No se ha entrenado ni exportado un modelo Lynox.
+
+
+
+## 36. Secuencia local de preflight corregida (2026-12-02)
+
+Se revisó la compatibilidad entre los comandos documentados y las rutas predeterminadas de los informes. Se corrigió `docs/LOCAL_RUNTIME_BASELINE.md` para que el informe de inspección del checkpoint se escriba en `workspace/melotts_base_preflight.json`, la misma ruta que consume el gate de entrenamiento por defecto.
+
+También se incorporó el paso explícito de verificación del runtime antes de cargar el checkpoint:
+
+```bash
+python tools/verify_melotts_runtime.py --output workspace/melotts_runtime_preflight.json
+```
+
+La secuencia documentada ahora distingue descarga, fijación revisada del hash del config, inspección del checkpoint/config, verificación del runtime y síntesis base. Esto evita que los informes se guarden en `reports/` mientras el gate busca en `workspace/`.
+
+**Alcance:** corrección documental; no se ejecutó ningún comando en el equipo local. No se descargó ni cargó el checkpoint, no se sintetizó audio y no se inició entrenamiento.
