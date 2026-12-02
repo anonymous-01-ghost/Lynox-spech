@@ -96,7 +96,7 @@ class RuntimeInspectionTests(unittest.TestCase):
             }):
                 report = MODULE.inspect_runtime()
         self.assertEqual(report["status"], "RUNTIME_NOT_READY")
-        self.assertIn("incompatible", report["checks"]["tts_api"])
+        self.assertIn("incompatible", report["checks"]["tts_api"].lower())
 
 
 if __name__ == "__main__":
