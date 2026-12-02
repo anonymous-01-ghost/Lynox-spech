@@ -111,7 +111,13 @@ Para preparar listas de metadata de MeloTTS, preservando el split original y ver
 python tools/prepare_melotts_metadata.py "RUTA/LYKENOX-Voice-Engine/datasets/lykenox/identity_voice/recording_v2/nuevos_audios" --output-dir workspace/melotts_es
 ```
 
-Para comprobar el contrato del experimento, ejecutar `python tools/validate_experiment_contract.py --for-training` solo como comprobación: actualmente debe bloquearse. Los argumentos concretos pueden consultarse con `--help`. Las herramientas de auditoría y exportación son de solo lectura sobre los WAV; los metadatos de salida se guardan en el workspace.
+Para comprobar el contrato del experimento en modo de entrenamiento, el gate consume el informe de revisión humana (por defecto `workspace/audio_review_report.json`):
+
+```bash
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json
+```
+
+La revisión APPROVED no concede autorización: el comando debe seguir bloqueado mientras no estén aprobados por separado el permiso expreso, los hashes del checkpoint/config y las demás condiciones. Los argumentos pueden consultarse con `--help`. Las herramientas de auditoría y exportación son de solo lectura sobre los WAV; los metadatos de salida se guardan en el workspace.
 
 ## Principios técnicos
 
