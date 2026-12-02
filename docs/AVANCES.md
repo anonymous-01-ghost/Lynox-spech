@@ -591,3 +591,5 @@ python tools/verify_melotts_runtime.py --output workspace/melotts_runtime_prefli
 La secuencia documentada ahora distingue descarga, fijación revisada del hash del config, inspección del checkpoint/config, verificación del runtime y síntesis base. Esto evita que los informes se guarden en `reports/` mientras el gate busca en `workspace/`.
 
 **Alcance:** corrección documental; no se ejecutó ningún comando en el equipo local. No se descargó ni cargó el checkpoint, no se sintetizó audio y no se inició entrenamiento.
+
+La misma alineación se aplicó al README: los informes de runtime y de inspección se guardan ahora bajo `workspace/`, y el comando de inspección usa las rutas reales del checkpoint y config descargados.
