@@ -90,7 +90,7 @@ class RuntimeInspectionTests(unittest.TestCase):
             raise ImportError(name)
 
         with patch.object(MODULE.importlib, "import_module", side_effect=fake_import):
-            with patch.dict("sys.modules", {
+            with patch.dict(sys.modules, {
                 "torch": fake_torch,
                 "soundfile": fake_soundfile,
             }):
