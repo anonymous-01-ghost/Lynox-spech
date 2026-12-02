@@ -47,5 +47,7 @@ jobs:
           python-version: "3.11"
       - name: Install CPU PyTorch for adapter tests
         run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
-      - name: Test persistent embedding isolation
-        run: python -m unittest discover -s tests -p "test_melotts_embedding_adapter.py" -v
+      - name: Test persistent embedding isolation and step guards
+        run: |
+          python -m unittest discover -s tests -p "test_melotts_embedding_adapter.py" -v
+          python -m unittest discover -s tests -p "test_embedding_step_guard.py" -v
