@@ -57,7 +57,8 @@ El informe sirve como evidencia de revisión humana. La autorización de entrena
 El contrato del experimento consume el informe JSON de revisión. La comprobación debe seguir bloqueada mientras falte autorización expresa, hashes fijados del modelo u otra condición:
 
 ~~~bash
-python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json
+python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output workspace/melotts_base_preflight.json
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json --base-preflight-report workspace/melotts_base_preflight.json
 ~~~
 
 Un informe APPROVED confirma únicamente que se completó la revisión humana de los diez registros. **No concede autorización de entrenamiento**. El contrato comprueba por separado la autorización del manifiesto y del experimento, el estado de revisión, los hashes inmutables del checkpoint y config, y la correspondencia del informe con el dataset.
