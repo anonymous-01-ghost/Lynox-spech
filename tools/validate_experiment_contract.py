@@ -31,6 +31,7 @@ def evaluate(
     config_path: Path,
     for_training: bool,
     review_report_path: Path | None = None,
+    base_preflight_path: Path | None = None,
 ) -> tuple[dict, int]:
     config = load_json(config_path)
     manifest_path = (ROOT / config["dataset_manifest"]).resolve()
@@ -117,6 +118,30 @@ def evaluate(
                 if review_report.get("training_authorized") is not False:
                     blockers.append("Human review report must not be used as a training authorization.")
     base = config.get("base_model", {})
+    base_preflight: dict = {}
+    if for_training:
+        if base_preflight_path is None:
+            blockers.append("A local base-model inspection report path was not supplied.")
+        else:
+            try:
+                base_preflight = load_json(base_preflight_path)
+            except ValueError as exc:
+                blockers.append(f"Base-model inspection report is unavailable or invalid: {exc}")
+            else:
+                if base_preflight.get("status") != "PASS":
+                    blockers.append("The local base-model inspection report is not PASS.")
+                if base_preflight.get("revision") != base.get("revision"):
+                    blockers.append("Base-model inspection report revision does not match the experiment.")
+                if base_preflight.get("checkpoint_sha256") != base.get("checkpoint_sha256"):
+                    blockers.append("Inspected checkpoint SHA-256 does not match the experiment pin.")
+                if base_preflight.get("config_sha256") != base.get("config_sha256"):
+                    blockers.append("Inspected config SHA-256 does not match the experiment pin.")
+                if base_preflight.get("config_hash_is_pinned") is not True:
+                    blockers.append("The inspected model config hash is not pinned in the experiment.")
+                if base_preflight.get("config_hash_matches") is not True:
+                    blockers.append("The inspected model config hash does not match its experiment pin.")
+                if base_preflight.get("config_matches_pinned_checkpoint") is not True:
+                    blockers.append("The inspected checkpoint does not match its pinned artifact hash.")
     if not isinstance(base.get("checkpoint_sha256"), str) or not HEX64.fullmatch(base["checkpoint_sha256"]):
         blockers.append("The exact pretrained checkpoint is not pinned by SHA-256.")
     if not isinstance(base.get("config_sha256"), str) or not HEX64.fullmatch(base["config_sha256"]):
@@ -137,6 +162,7 @@ def evaluate(
         "training_blockers": blockers,
         "human_audio_review_status": review_report.get("review_status", "NOT_CHECKED"),
         "human_audio_review_approved_recordings": review_report.get("approved_recordings", 0),
+        "base_model_preflight_status": base_preflight.get("status", "NOT_CHECKED"),
         "read_only": True,
         "training_started": False,
     }
@@ -165,12 +191,19 @@ def main() -> int:
         default=ROOT / "workspace" / "audio_review_report.json",
         help="Validated report produced by audio_review_sheet.py (required in --for-training mode).",
     )
+    parser.add_argument(
+        "--base-preflight-report",
+        type=Path,
+        default=ROOT / "workspace" / "melotts_base_preflight.json",
+        help="Report produced by inspect_melotts_base.py after inspecting local artifacts.",
+    )
     args = parser.parse_args()
     try:
         report, code = evaluate(
             args.config,
             args.for_training,
             args.audio_review_report if args.for_training else None,
+            args.base_preflight_report if args.for_training else None,
         )
     except (KeyError, ValueError) as exc:
         print(json.dumps({"design_contract": "FAIL", "error": str(exc)}, ensure_ascii=False, indent=2))
