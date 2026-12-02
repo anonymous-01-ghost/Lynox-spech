@@ -550,3 +550,28 @@ python tools/validate_experiment_contract.py --for-training --audio-review-repor
 **CI:** ejecución #46 (`46894098861`, commit `5af8309`) terminó en **success**. El job de contrato ejecutó 47 pruebas correctamente (7 omitidas por corresponder al job PyTorch); el job PyTorch CPU también terminó correctamente.
 
 **Estado:** la barrera es más estricta y verificable, pero sigue cerrada. El informe real de revisión humana todavía no existe, la autorización sigue desactivada y el hash del config MeloTTS aún no está fijado. No se ha iniciado entrenamiento ni se ha generado un adaptador de identidad.
+
+
+## 35. El gate también exige inspección de los artefactos MeloTTS locales (2026-12-02)
+
+Se amplió `tools/validate_experiment_contract.py` para que el modo `--for-training` exija dos evidencias locales independientes:
+
+1. El informe de revisión humana de los diez audios.
+2. El informe `PASS` de `tools/inspect_melotts_base.py`, generado tras inspeccionar el checkpoint y el config descargados.
+
+El gate compara la revisión inmutable, SHA-256 del checkpoint y SHA-256 del config del informe de inspección contra los valores del experimento. También exige que el config esté fijado y coincida con el artefacto inspeccionado. Un informe ausente, fallido o con hashes/revisión diferentes mantiene el entrenamiento bloqueado.
+
+Se añadieron dos pruebas:
+- ausencia del informe de inspección local;
+- SHA-256 de checkpoint distinto del fijado.
+
+Se actualizaron README y `docs/AUDIO_REVIEW_WORKFLOW.md` con los dos comandos requeridos:
+
+```bash
+python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output workspace/melotts_base_preflight.json
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json --base-preflight-report workspace/melotts_base_preflight.json
+```
+
+**CI:** ejecución #48 (`46894412770`, commit `6e4c771`) terminó en **success**. El job de contrato ejecutó 49 pruebas correctamente (7 omitidas por ejecutarse en el job PyTorch); el job de adaptador con PyTorch CPU también terminó correctamente.
+
+**Estado actual:** el código del gate y sus pruebas están aprobados. La ejecución real del preflight sigue pendiente de descargar el modelo en el equipo local; el hash del config aún no está fijado. La revisión auditiva y la autorización continúan pendientes. No se ha entrenado ni exportado un modelo Lynox.
