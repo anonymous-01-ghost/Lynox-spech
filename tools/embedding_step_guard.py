@@ -32,14 +32,19 @@ def assert_embedding_gradients(model: Any, target_speaker_id: int) -> dict:
     grad = weight.grad.detach()
     if not torch.isfinite(grad).all():
         raise RuntimeError("Embedding gradient contains NaN or infinity")
+
+    # Check forbidden rows first so a gradient routed exclusively to another
+    # speaker is reported as leakage, not merely as a missing target gradient.
+    other = torch.cat((
+        grad[:target_speaker_id].reshape(-1),
+        grad[target_speaker_id + 1:].reshape(-1),
+    ))
+    if other.numel() and torch.count_nonzero(other).item():
+        raise RuntimeError("Non-target speaker rows received gradients")
+
     target = grad[target_speaker_id]
     if not torch.count_nonzero(target).item():
         raise RuntimeError("Target embedding row received an all-zero gradient")
-
-    other = torch.cat((grad[:target_speaker_id].reshape(-1),
-                       grad[target_speaker_id + 1:].reshape(-1)))
-    if other.numel() and torch.count_nonzero(other).item():
-        raise RuntimeError("Non-target speaker rows received gradients")
 
     unexpected = [
         name for name, parameter in model.named_parameters()
@@ -68,26 +73,36 @@ def assert_only_target_row_changed(
     if set(before) != set(after):
         raise RuntimeError("Model parameter names changed during the step")
 
-    changed = []
-    for name, parameter in after.items():
-        current = parameter.detach().cpu()
-        previous = before[name]
-        if name == "emb_g.weight":
-            if current.shape != previous.shape:
-                raise RuntimeError("Embedding matrix shape changed")
-            rows_changed = torch.any(current != previous, dim=1)
-            changed_rows = torch.nonzero(rows_changed, as_tuple=False).flatten().tolist()
-            if any(row != target_speaker_id for row in changed_rows):
-                raise RuntimeError(f"Unexpected embedding rows changed: {changed_rows}")
-            if target_speaker_id not in changed_rows:
-                raise RuntimeError("Optimizer step did not update target embedding row")
-            changed.extend(f"emb_g.weight[{row}]" for row in changed_rows)
-        elif not torch.equal(current, previous):
-            changed.append(name)
+    if "emb_g.weight" not in after:
+        raise RuntimeError("Model no longer exposes emb_g.weight")
+    embedding = after["emb_g.weight"].detach().cpu()
+    previous_embedding = before["emb_g.weight"]
+    if embedding.shape != previous_embedding.shape:
+        raise RuntimeError("Embedding matrix shape changed")
+    if not 0 <= target_speaker_id < embedding.shape[0]:
+        raise ValueError("Target speaker ID outside embedding table")
 
-    if changed and any(name != f"emb_g.weight[{target_speaker_id}]" for name in changed):
-        raise RuntimeError(f"Frozen parameters changed: {changed}")
+    rows_changed = torch.any(embedding != previous_embedding, dim=1)
+    changed_rows = torch.nonzero(rows_changed, as_tuple=False).flatten().tolist()
+    unexpected_rows = [row for row in changed_rows if row != target_speaker_id]
 
+    changed_parameters = [
+        name for name, parameter in after.items()
+        if name != "emb_g.weight"
+        and not torch.equal(parameter.detach().cpu(), before[name])
+    ]
+
+    # Report forbidden updates before checking that the intended row moved.
+    invalid_changes = (
+        [f"emb_g.weight[{row}]" for row in unexpected_rows]
+        + changed_parameters
+    )
+    if invalid_changes:
+        raise RuntimeError(f"Frozen parameters changed: {invalid_changes}")
+    if target_speaker_id not in changed_rows:
+        raise RuntimeError("Optimizer step did not update target embedding row")
+
+    changed = [f"emb_g.weight[{target_speaker_id}]"]
     return {
         "only_target_embedding_row_changed": True,
         "changed_parameters": changed,
