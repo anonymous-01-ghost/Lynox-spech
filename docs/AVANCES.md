@@ -523,3 +523,30 @@ Se añadió `docs/AUDIO_REVIEW_WORKFLOW.md` y se enlazó el procedimiento desde 
 **Estado después de esta fase:** ya existe el procedimiento verificable para escuchar y contrastar los diez audios, pero nadie ha rellenado ni aprobado la hoja todavía. La autorización de entrenamiento sigue desactivada y no se ha ejecutado entrenamiento.
 
 Ejecución CI: https://github.com/anonymous-01-ghost/Lynox-spech/actions/runs/46869220448
+
+
+## 34. El gate de entrenamiento ahora exige el informe de revisión humana (2026-12-02)
+
+Se reforzó `tools/validate_experiment_contract.py`: en modo `--for-training` ya no basta con cambiar manualmente los estados de revisión del JSON del experimento. Ahora exige y valida el informe producido por `audio_review_sheet.py` (por defecto `workspace/audio_review_report.json`).
+
+El gate verifica:
+- que el informe corresponda al `dataset_id` del manifiesto;
+- estado `APPROVED` y cobertura exacta de los diez registros;
+- diez aprobados, cero pendientes y cero rechazados;
+- confirmación de que los WAV no fueron modificados ni subidos;
+- que el informe no se utilice como sustituto de la autorización de entrenamiento.
+
+Se añadieron tres pruebas específicas:
+- informe pendiente bloquea;
+- informe aprobado no concede autorización;
+- informe perteneciente a otro dataset bloquea.
+
+Se actualizó `docs/AUDIO_REVIEW_WORKFLOW.md` y el README con el comando de comprobación:
+
+```bash
+python tools/validate_experiment_contract.py --for-training --audio-review-report workspace/audio_review_report.json
+```
+
+**CI:** ejecución #46 (`46894098861`, commit `5af8309`) terminó en **success**. El job de contrato ejecutó 47 pruebas correctamente (7 omitidas por corresponder al job PyTorch); el job PyTorch CPU también terminó correctamente.
+
+**Estado:** la barrera es más estricta y verificable, pero sigue cerrada. El informe real de revisión humana todavía no existe, la autorización sigue desactivada y el hash del config MeloTTS aún no está fijado. No se ha iniciado entrenamiento ni se ha generado un adaptador de identidad.
