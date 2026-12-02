@@ -31,6 +31,16 @@ Consulta:
 - [Frases de evaluación no vistas](evaluation/prompts_es_unseen.json)
 
 
+### Descarga y verificación del modelo base
+
+El descargador obtiene el checkpoint y el config desde la revisión inmutable fijada en el experimento. El checkpoint se acepta únicamente si coinciden su tamaño y SHA-256 publicados; el config se valida por sus parámetros críticos y se calcula su hash local.
+
+```bash
+python tools/download_melotts_base.py
+```
+
+La salida predeterminada es `workspace/base/melotts_es/`. El proceso descarga aproximadamente 208 MB, no lee los WAV y no inicia entrenamiento. Revisa `download_report.json` y copia el SHA-256 observado de `config.json` a `base_model.config_sha256` del experimento solo después de confirmar que corresponde a la revisión fijada.
+
 ### Verificación del checkpoint y evaluación pareada
 
 Después de descargar `checkpoint.pth` y `config.json` desde la revisión fijada en el experimento:
