@@ -27,6 +27,7 @@ Consulta:
 - [Decisión técnica de modelos](docs/MODEL_SELECTION.md)
 - [Diseño del entrenamiento del adaptador](docs/ADAPTER_TRAINING_DESIGN.md)
 - [Auditoría del grafo de entrenamiento MeloTTS](docs/MELOTTS_TRAINING_GRAPH_AUDIT.md)
+- [Baseline del runtime local MeloTTS](docs/LOCAL_RUNTIME_BASELINE.md)
 - [Experimento de embedding MeloTTS](experiments/melotts_es_speaker_embedding_poc.json)
 - [Frases de evaluación no vistas](evaluation/prompts_es_unseen.json)
 
@@ -40,6 +41,14 @@ python tools/download_melotts_base.py
 ```
 
 La salida predeterminada es `workspace/base/melotts_es/`. El proceso descarga aproximadamente 208 MB, no lee los WAV y no inicia entrenamiento. Revisa `download_report.json` y copia el SHA-256 observado de `config.json` a `base_model.config_sha256` del experimento solo después de confirmar que corresponde a la revisión fijada.
+
+Después de instalar el runtime oficial en una versión fijada y completar el preflight, se puede comprobar la síntesis base en CPU:
+
+```bash
+python tools/smoke_test_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output-dir workspace/base_smoke_test --device cpu
+```
+
+Esta prueba usa la voz española preentrenada (ID 0), no la identidad objetivo. Genera un WAV de prueba y mide carga, síntesis y RTF. No usa grabaciones propias ni modifica pesos.
 
 ### Verificación del checkpoint y evaluación pareada
 
