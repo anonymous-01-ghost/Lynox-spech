@@ -394,3 +394,27 @@ Destino predeterminado: `workspace/base/melotts_es/`. Se puede cambiar con `--ou
 Se añadieron cinco pruebas para validar la descarga temporal/atómica, el rechazo de SHA incorrecto, el rechazo de tamaño incorrecto y la validación del config. La CI de estos cambios está en curso; no se declara aprobada hasta ver el resultado final.
 
 **Siguiente paso técnico:** cuando el archivo descargado exista en el equipo local, ejecutar el preflight con PyTorch para inspeccionar `emb_g.weight` y fijar de forma revisada el SHA-256 del config. La descarga no elimina los bloqueos humanos: siguen pendientes la escucha de los diez WAV, la revisión audio-texto y la autorización expresa para entrenar.
+
+## 27. Prueba de inferencia base y baseline de runtime (2026-12-01)
+
+Se añadió `tools/smoke_test_melotts_base.py` para comprobar el runtime con el checkpoint español original antes de intentar adaptar la identidad.
+
+La herramienta:
+- verifica tamaño y SHA-256 del checkpoint, SHA-256 fijado del config y parámetros críticos de la configuración;
+- carga MeloTTS desde rutas locales mediante `TTS(language="ES", device=..., use_hf=False, config_path=..., ckpt_path=...)`;
+- sintetiza una frase de prueba con el hablante español base ID 0;
+- inspecciona el WAV generado (frecuencia, canales, duración y SHA-256);
+- mide carga, tiempo de síntesis y factor de tiempo real (RTF);
+- registra explícitamente que no se usó audio de referencia, no se modificaron pesos y no se inició entrenamiento.
+
+Comando:
+
+```bash
+python tools/smoke_test_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output-dir workspace/base_smoke_test --device cpu
+```
+
+Se añadió una prueba automatizada que usa un runtime simulado y verifica generación de WAV e informe. La ejecución real contra MeloTTS requiere que el modelo, el config y el runtime estén instalados localmente; no se ha afirmado que haya sido ejecutada.
+
+También se creó `docs/LOCAL_RUNTIME_BASELINE.md` con una revisión del código MeloTTS fijada a `209145371cff8fc3bd60d7be902ea69cbdb7965a`, comandos reproducibles y restricciones de instalación. La documentación oficial consultada recomienda Docker para Windows/macOS y describe Ubuntu 20.04/Python 3.9 como entorno desarrollado y probado. No se declara compatibilidad nativa Windows ni WSL2.
+
+**Importante:** esta prueba mide únicamente la voz española preentrenada del modelo base; no es el resultado de identidad Lynox. El siguiente paso depende de ejecutar la prueba local y revisar el RTF/resultado de audio. La escucha y autorización de las diez grabaciones continúan pendientes; el entrenamiento permanece bloqueado.
