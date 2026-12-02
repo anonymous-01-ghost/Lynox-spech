@@ -42,6 +42,14 @@ python tools/download_melotts_base.py
 
 La salida predeterminada es `workspace/base/melotts_es/`. El proceso descarga aproximadamente 208 MB, no lee los WAV y no inicia entrenamiento. Revisa `download_report.json` y copia el SHA-256 observado de `config.json` a `base_model.config_sha256` del experimento solo después de confirmar que corresponde a la revisión fijada.
 
+Antes de cargar los 208 MB del checkpoint, comprueba el entorno Python y la API MeloTTS:
+
+```bash
+python tools/verify_melotts_runtime.py --output reports/melotts_runtime_preflight.json
+```
+
+El comando no descarga pesos ni usa grabaciones. Solo si informa `RUNTIME_READY_FOR_BASE_SMOKE_TEST` se continúa con la síntesis.
+
 Después de instalar el runtime oficial en una versión fijada y completar el preflight, se puede comprobar la síntesis base en CPU:
 
 ```bash
