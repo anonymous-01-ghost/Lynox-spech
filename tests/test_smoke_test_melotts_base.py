@@ -34,6 +34,7 @@ class BaseSmokeTestTests(unittest.TestCase):
         config_path.write_text(json.dumps(config), encoding="utf-8")
         experiment = {
             "base_model": {
+                "checkpoint": "test-melotts-spanish",
                 "checkpoint_size_bytes": checkpoint.stat().st_size,
                 "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
