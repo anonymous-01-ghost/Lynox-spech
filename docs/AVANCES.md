@@ -440,3 +440,22 @@ La ejecución **#36** (`46777806442`, commit `e4632ee`) terminó con resultado *
 La suite general ejecutó la nueva prueba de síntesis simulada, verificó el WAV de salida y el reporte. El job PyTorch volvió a validar el aislamiento del embedding y las guardas de actualización.
 
 La CI no descarga el checkpoint real ni ejecuta MeloTTS: valida el código de preparación, contratos y harness con un runtime de prueba. La ejecución real del modelo base continúa pendiente en el equipo local.
+
+## 30. Preflight del runtime antes de cargar el checkpoint (2026-12-01)
+
+Se añadió `tools/verify_melotts_runtime.py` para revisar el entorno local antes de cargar el checkpoint:
+- informa versión y plataforma de Python;
+- comprueba que PyTorch puede importarse y registra CPU threads/CUDA/MPS disponibles;
+- comprueba que existe `melo.api.TTS` y que su constructor expone `language`, `device`, `use_hf`, `config_path` y `ckpt_path`;
+- verifica la firma de `tts_to_file` y que `soundfile` esté disponible;
+- emite `RUNTIME_READY_FOR_BASE_SMOKE_TEST` o `RUNTIME_NOT_READY` con los motivos.
+
+Uso:
+
+```bash
+python tools/verify_melotts_runtime.py --output reports/melotts_runtime_preflight.json
+```
+
+El chequeo es de solo lectura: no descarga el checkpoint, no abre WAV, no sintetiza ni entrena. Se añadieron pruebas de runtime ausente, API compatible y API incompatible. La CI general ejecuta estas pruebas mediante unittest discovery.
+
+Este paso reduce el riesgo de intentar cargar el modelo de 208 MB con una instalación MeloTTS incompleta o incompatible. La compatibilidad efectiva del entorno local todavía debe comprobarse en el equipo.
