@@ -45,7 +45,7 @@ La salida predeterminada es `workspace/base/melotts_es/`. El proceso descarga ap
 Antes de cargar los 208 MB del checkpoint, comprueba el entorno Python y la API MeloTTS:
 
 ```bash
-python tools/verify_melotts_runtime.py --output reports/melotts_runtime_preflight.json
+python tools/verify_melotts_runtime.py --output workspace/melotts_runtime_preflight.json
 ```
 
 El comando no descarga pesos ni usa grabaciones. Solo si informa `RUNTIME_READY_FOR_BASE_SMOKE_TEST` se continúa con la síntesis.
@@ -63,7 +63,7 @@ Esta prueba usa la voz española preentrenada (ID 0), no la identidad objetivo. 
 Después de descargar `checkpoint.pth` y `config.json` desde la revisión fijada en el experimento:
 
 ```bash
-python tools/inspect_melotts_base.py --checkpoint RUTA/checkpoint.pth --config RUTA/config.json --output reports/melotts_base_preflight.json
+python tools/inspect_melotts_base.py --checkpoint workspace/base/melotts_es/checkpoint.pth --config workspace/base/melotts_es/config.json --output workspace/melotts_base_preflight.json
 ```
 
 El primer resultado calcula el SHA-256 real del config. Copia ese valor en `base_model.config_sha256` del archivo del experimento y vuelve a ejecutar el preflight. Solo entonces el contrato podrá validar la pareja exacta de artefactos.
